@@ -4,7 +4,9 @@
 
 
 int main(int argc, char *argv[]) {
-  Chip8 chip8;
+  Chip8 chip8 = {0};
+  init_memory(&chip8);
+
   uint32_t expected_hash = (uint32_t)strtoul(argv[2], NULL, 16);
   load_rom(&chip8, argv[1]);
 
