@@ -53,4 +53,6 @@ bool init_memory(Chip8 *chip8) {
 
   assert(chip8->memory[FONT_START_ADDR] == 0xF0);
   assert(chip8->memory[FONT_START_ADDR + 79] == 0x80);
+
+  return true;
 }
