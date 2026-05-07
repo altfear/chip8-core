@@ -21,13 +21,22 @@ void op_1nnn_test(void) {
 
 void op_6xnn_test(void) {
   decode(&chip8, 0x61AB);
-  TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.v[1]);
+  TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.v[0x1]);
+}
+
+void op_7xnn_test(void) {
+  decode(&chip8, 0x71AB);
+  TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.v[0x1]);
+  decode(&chip8, 0x71AB);
+  TEST_ASSERT_EQUAL_HEX8(0x56, chip8.v[0x1]);
+  TEST_ASSERT_EQUAL_HEX8(0x0, chip8.v[0xF]);
 }
 
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
   RUN_TEST(op_1nnn_test);
   RUN_TEST(op_6xnn_test);
+  RUN_TEST(op_7xnn_test);
   return UNITY_END();
 }
 
