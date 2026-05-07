@@ -5,6 +5,8 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+add_compile_options(-Wall -Wextra -Wpedantic)
+
 find_package(ZLIB REQUIRED)
 
 find_path(UNITY_INCLUDE_DIR NAMES unity.h PATH_SUFFIXES unity)
