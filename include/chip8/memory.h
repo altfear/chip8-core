@@ -1,3 +1,6 @@
+#ifndef MEMORY_H
+#define MEMORY_H
+
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -24,3 +27,5 @@ typedef struct {
 bool init_memory(Chip8 *chip8);
 bool load_rom(Chip8 *chip8, const char *filename);
 bool verify_memory_crc32(Chip8 *chip8, uint32_t hash);
+
+#endif

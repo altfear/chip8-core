@@ -1,16 +1,29 @@
 cmake_minimum_required(VERSION 3.10)
-
 project(Chip8 LANGUAGES C)
-
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(ZLIB REQUIRED)
 
-add_executable(chip8 src/main.c src/memory.c)
+find_path(UNITY_INCLUDE_DIR NAMES unity.h PATH_SUFFIXES unity)
+find_library(UNITY_LIBRARY NAMES unity)
 
-target_include_directories(chip8 PRIVATE include)
+add_library(chip8_lib STATIC 
+    src/memory.c
+    src/cpu.c
+)
+target_include_directories(chip8_lib PUBLIC include)
+target_link_libraries(chip8_lib PRIVATE ZLIB::ZLIB)
 
-target_link_libraries(chip8 PRIVATE ZLIB::ZLIB)
+add_executable(chip8 src/main.c)
+target_link_libraries(chip8 PRIVATE chip8_lib)
+
+enable_testing()
+add_executable(unit_tests tests/cpu_test.c)
+
+target_include_directories(unit_tests PRIVATE ${UNITY_INCLUDE_DIR})
+target_link_libraries(unit_tests PRIVATE ${UNITY_LIBRARY} chip8_lib)
+
+add_test(NAME AllTests COMMAND unit_tests)
