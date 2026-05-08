@@ -11,5 +11,7 @@ void decode(Chip8* chip8, uint16_t op) {
     case 0x7:
       chip8->v[OPCODE_X(op)] += OPCODE_NN(op);
       break;
+    case 0xA:
+      chip8->i = OPCODE_NNN(op);
    } 
 }

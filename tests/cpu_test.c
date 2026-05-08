@@ -32,11 +32,17 @@ void op_7xnn_test(void) {
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.v[0xF]);
 }
 
+void op_annn_test(void) {
+  decode(&chip8, 0xAABC);
+  TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.i);
+}
+
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
   RUN_TEST(op_1nnn_test);
   RUN_TEST(op_6xnn_test);
   RUN_TEST(op_7xnn_test);
+  RUN_TEST(op_annn_test);
   return UNITY_END();
 }
 
