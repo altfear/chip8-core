@@ -1,7 +1,7 @@
 #ifndef CPU_H
 #define CPU_H
 
-#include "chip8/memory.h"
+#include "chip8/types.h"
 
 #define OPCODE_T(op) ((op & 0xF000) >> 12)
 #define OPCODE_X(op) ((op & 0x0F00) >> 8)
@@ -10,7 +10,10 @@
 #define OPCODE_NN(op) (op & 0x00FF)
 #define OPCODE_NNN(op) (op & 0x0FFF)
 
-uint16_t fetch(Chip8* chip8);
+
+uint16_t fetch(Chip8CPU *cpu, Chip8Memory *memory);
 void decode(Chip8* chip8, uint16_t opcode);
+
+void init_cpu(Chip8CPU *cpu);
 
 #endif
