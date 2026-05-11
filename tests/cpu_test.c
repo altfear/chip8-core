@@ -38,12 +38,81 @@ void op_annn_test(void) {
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.i);
 }
 
+void op_dxyn_draw_test(void) {
+  chip8.cpu.v[0xF] = 0x1;
+  chip8.cpu.i = 0x50;
+  chip8.cpu.v[0] = 4;
+  chip8.cpu.v[1] = 4;
+
+  decode(&chip8, 0xD015);
+  TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
+  TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[4]);
+  TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[5]);
+  TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[6]);
+  TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[7]);
+  TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[8]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
+}
+
+void op_dxyn_erase_test(void) {
+  chip8.cpu.v[0xF] = 0x1;
+  chip8.cpu.i = 0x50;
+  chip8.cpu.v[0] = 4;
+  chip8.cpu.v[1] = 4;
+
+  decode(&chip8, 0xD015);
+  decode(&chip8, 0xD015);
+  TEST_ASSERT_EQUAL_HEX8(0x1, chip8.cpu.v[0xF]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[4]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[5]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[6]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[7]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[8]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
+}
+
+void op_dxyn_memory_corruption_test(void) {
+  
+  chip8.cpu.v[0] = 4;
+  chip8.cpu.v[1] = 30;
+  Chip8 snapshot = chip8;
+
+  decode(&chip8, 0xD015);
+  
+  memset(&chip8.display, 0, sizeof(Chip8Display));
+  TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
+}
+
+void op_dxyn_overflow_x_test(void) {
+  chip8.cpu.v[0xF] = 0x1;
+  chip8.cpu.v[0] = 68;
+  chip8.cpu.v[1] = 4;
+  chip8.cpu.i = 0x50;
+
+  decode(&chip8, 0xD015);
+  TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
+  TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[4]);
+  TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[5]);
+  TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[6]);
+  TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[7]);
+  TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[8]);
+  TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
+}
+
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
   RUN_TEST(op_1nnn_test);
   RUN_TEST(op_6xnn_test);
   RUN_TEST(op_7xnn_test);
   RUN_TEST(op_annn_test);
+
+  RUN_TEST(op_dxyn_draw_test);
+  RUN_TEST(op_dxyn_erase_test);
+  RUN_TEST(op_dxyn_memory_corruption_test);
+  RUN_TEST(op_dxyn_overflow_x_test);
   return UNITY_END();
 }
 

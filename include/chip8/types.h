@@ -51,8 +51,8 @@ typedef struct {
 struct Chip8 {
   Chip8State state;
   Chip8CPU cpu;
-  Chip8Memory memory;
   Chip8Display display;
+  Chip8Memory memory;
   Chip8Keyboard keyboard;
 };
 

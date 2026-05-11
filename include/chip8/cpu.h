@@ -16,4 +16,6 @@ void decode(Chip8* chip8, uint16_t opcode);
 
 void init_cpu(Chip8CPU *cpu);
 
+void decode_DXYN(Chip8* chip8, uint16_t op);
+
 #endif
