@@ -15,17 +15,17 @@ void setUp(void) {
 
 void tearDown(void) {}
 
-void op_1nnn_test(void) {
+void op_1NNN_test(void) {
   decode(&chip8, 0x1ABC);
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.pc);
 };
 
-void op_6xnn_test(void) {
+void op_6XNN_test(void) {
   decode(&chip8, 0x61AB);
   TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
 }
 
-void op_7xnn_test(void) {
+void op_7XNN_test(void) {
   decode(&chip8, 0x71AB);
   TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
   decode(&chip8, 0x71AB);
@@ -33,12 +33,12 @@ void op_7xnn_test(void) {
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
 }
 
-void op_annn_test(void) {
+void op_ANNN_test(void) {
   decode(&chip8, 0xAABC);
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.i);
 }
 
-void op_dxyn_draw_test(void) {
+void op_DXYN_draw_test(void) {
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
@@ -55,7 +55,7 @@ void op_dxyn_draw_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
 }
 
-void op_dxyn_erase_test(void) {
+void op_DXYN_erase_test(void) {
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
@@ -73,7 +73,7 @@ void op_dxyn_erase_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
 }
 
-void op_dxyn_memory_corruption_test(void) {
+void op_DXYN_memory_corruption_test(void) {
   
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 30;
@@ -85,7 +85,7 @@ void op_dxyn_memory_corruption_test(void) {
   TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
 }
 
-void op_dxyn_overflow_x_test(void) {
+void op_DXYN_overflow_x_test(void) {
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.v[0] = 68;
   chip8.cpu.v[1] = 4;
@@ -104,15 +104,15 @@ void op_dxyn_overflow_x_test(void) {
 
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
-  RUN_TEST(op_1nnn_test);
-  RUN_TEST(op_6xnn_test);
-  RUN_TEST(op_7xnn_test);
-  RUN_TEST(op_annn_test);
+  RUN_TEST(op_1NNN_test);
+  RUN_TEST(op_6XNN_test);
+  RUN_TEST(op_7XNN_test);
+  RUN_TEST(op_ANNN_test);
 
-  RUN_TEST(op_dxyn_draw_test);
-  RUN_TEST(op_dxyn_erase_test);
-  RUN_TEST(op_dxyn_memory_corruption_test);
-  RUN_TEST(op_dxyn_overflow_x_test);
+  RUN_TEST(op_DXYN_draw_test);
+  RUN_TEST(op_DXYN_erase_test);
+  RUN_TEST(op_DXYN_memory_corruption_test);
+  RUN_TEST(op_DXYN_overflow_x_test);
   return UNITY_END();
 }
 
