@@ -18,7 +18,7 @@ void decode(Chip8* chip8, uint16_t op) {
     case 0xD:
       decode_DXYN(chip8, op);
       break;
-  } 
+  }
 }
 
 void init_cpu(Chip8CPU *cpu) {

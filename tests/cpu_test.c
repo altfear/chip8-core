@@ -18,7 +18,7 @@ void tearDown(void) {}
 void op_1NNN_test(void) {
   decode(&chip8, 0x1ABC);
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.pc);
-};
+}
 
 void op_6XNN_test(void) {
   decode(&chip8, 0x61AB);
@@ -74,13 +74,13 @@ void op_DXYN_erase_test(void) {
 }
 
 void op_DXYN_memory_corruption_test(void) {
-  
+
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 30;
   Chip8 snapshot = chip8;
 
   decode(&chip8, 0xD015);
-  
+
   memset(&chip8.display, 0, sizeof(Chip8Display));
   TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
 }
