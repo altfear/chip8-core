@@ -56,5 +56,13 @@ struct Chip8 {
   Chip8Keyboard keyboard;
 };
 
+typedef enum {
+  OP_SUCCESS,
+  OP_FAIL,
+  OP_DXYN_CLIPPED,
+  OP_DXYN_OUT_OF_BOUNDS,
+  OP_UNKNOWN,
+} decode_result;
+
 
 #endif

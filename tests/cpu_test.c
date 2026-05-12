@@ -102,6 +102,21 @@ void op_DXYN_overflow_x_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
 }
 
+void op_DXYN_memory_overread(void) {
+
+  chip8.cpu.v[0] = 4;
+  chip8.cpu.v[1] = 4;
+
+  chip8.cpu.i = MEMORY_SIZE - 5;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xD015));
+
+  chip8.cpu.i = MEMORY_SIZE - 1;
+  TEST_ASSERT_EQUAL_INT(OP_DXYN_CLIPPED, decode(&chip8, 0xD015));
+
+  chip8.cpu.i = MEMORY_SIZE;
+  TEST_ASSERT_EQUAL_INT(OP_DXYN_OUT_OF_BOUNDS, decode(&chip8, 0xD015));
+}
+
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
   RUN_TEST(op_1NNN_test);
@@ -113,6 +128,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_DXYN_erase_test);
   RUN_TEST(op_DXYN_memory_corruption_test);
   RUN_TEST(op_DXYN_overflow_x_test);
+  RUN_TEST(op_DXYN_memory_overread);
   return UNITY_END();
 }
 
