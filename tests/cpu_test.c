@@ -74,7 +74,7 @@ void op_DXYN_erase_test(void) {
 }
 
 void op_DXYN_memory_corruption_test(void) {
-
+  chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 30;
   Chip8 snapshot = chip8;
