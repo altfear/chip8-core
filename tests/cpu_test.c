@@ -77,7 +77,7 @@ void op_DXYN_erase_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
 }
 
-void op_DXYN_memory_corruption_test(void) {
+void op_DXYN_prevents_memory_corruption_test(void) {
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 30;
@@ -89,7 +89,7 @@ void op_DXYN_memory_corruption_test(void) {
   TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
 }
 
-void op_DXYN_overflow_x_test(void) {
+void op_DXYN_prevents_overflow_x_test(void) {
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.v[0] = 68;
   chip8.cpu.v[1] = 4;
@@ -106,7 +106,7 @@ void op_DXYN_overflow_x_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
 }
 
-void op_DXYN_memory_overread(void) {
+void op_DXYN_prevents_memory_overread(void) {
 
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 4;
@@ -168,9 +168,9 @@ int main(int argc, char *argv[]) {
 
   RUN_TEST(op_DXYN_draw_test);
   RUN_TEST(op_DXYN_erase_test);
-  RUN_TEST(op_DXYN_memory_corruption_test);
-  RUN_TEST(op_DXYN_overflow_x_test);
-  RUN_TEST(op_DXYN_memory_overread);
+  RUN_TEST(op_DXYN_prevents_memory_corruption_test);
+  RUN_TEST(op_DXYN_prevents_overflow_x_test);
+  RUN_TEST(op_DXYN_prevents_memory_overread);
 
   RUN_TEST(fetch_test);
   RUN_TEST(fetch_prevents_memory_overread_test);
