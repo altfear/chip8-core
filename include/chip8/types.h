@@ -9,6 +9,7 @@
 
 #define STACK_SIZE 16
 #define NUM_VAR_REG 16
+#define OPCODE_SIZE 2
 
 #define MEMORY_SIZE 4096
 #define ROM_START_ADDR 0x200
@@ -17,9 +18,16 @@
 #define VRAM_SIZE 32
 
 typedef enum {
+  ERR_NONE,
+  ERR_PC_OUT_OF_BOUNDS,
+} Chip8Error;
+
+typedef enum {
   RUNNING,
   PAUSED,
-  WAITING_FOR_INPUT
+  WAITING_FOR_INPUT,
+  STOPPED,
+  FATAL_ERROR,
 } Chip8State;
 
 typedef struct {
@@ -50,6 +58,7 @@ typedef struct {
 
 struct Chip8 {
   Chip8State state;
+  Chip8Error error_code;
   Chip8CPU cpu;
   Chip8Display display;
   Chip8Memory memory;

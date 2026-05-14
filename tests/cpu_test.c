@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <unity.h>
 #include <string.h>
 
@@ -11,6 +12,9 @@ Chip8 chip8;
 void setUp(void) {
   memset(&chip8, 0, sizeof(Chip8));
   init_memory(&chip8.memory);
+  init_cpu(&chip8.cpu);
+  chip8.state = RUNNING;
+  chip8.error_code = ERR_NONE;
 }
 
 void tearDown(void) {}
@@ -117,6 +121,44 @@ void op_DXYN_memory_overread(void) {
   TEST_ASSERT_EQUAL_INT(OP_DXYN_OUT_OF_BOUNDS, decode(&chip8, 0xD015));
 }
 
+void fetch_test(void) {
+  uint16_t pc_init = chip8.cpu.pc;
+
+  chip8.memory.ram[pc_init] = 0xAA;
+  chip8.memory.ram[pc_init + 1] = 0xAB;
+  chip8.memory.ram[pc_init + 2] = 0xBC;
+  chip8.memory.ram[pc_init + 3] = 0xCD;
+  chip8.memory.ram[pc_init + 4] = 0xDE;
+  chip8.memory.ram[pc_init + 5] = 0xEF;
+
+  TEST_ASSERT_EQUAL_UINT16(0xAAAB, fetch(&chip8));
+  TEST_ASSERT_EQUAL_UINT16(0xBCCD, fetch(&chip8));
+  TEST_ASSERT_EQUAL_UINT16(0xDEEF, fetch(&chip8));
+
+  TEST_ASSERT_EQUAL_UINT16(pc_init + 6, chip8.cpu.pc);
+}
+
+void fetch_prevents_memory_overread_test(void) {
+  chip8.cpu.pc = MEMORY_SIZE - 2;
+  fetch(&chip8);
+  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
+
+  chip8.cpu.pc = MEMORY_SIZE - 1;
+  TEST_ASSERT_EQUAL_UINT16(0x0, fetch(&chip8));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_PC_OUT_OF_BOUNDS, chip8.error_code);
+}
+
+void fetch_preserves_existing_fatal_error_test(void) {
+  chip8.state = FATAL_ERROR;
+  chip8.error_code = 99;
+  chip8.cpu.pc = MEMORY_SIZE - 1;
+
+  fetch(&chip8);
+  TEST_ASSERT_EQUAL_INT(99, chip8.error_code);
+}
+
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
   RUN_TEST(op_1NNN_test);
@@ -129,6 +171,10 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_DXYN_memory_corruption_test);
   RUN_TEST(op_DXYN_overflow_x_test);
   RUN_TEST(op_DXYN_memory_overread);
+
+  RUN_TEST(fetch_test);
+  RUN_TEST(fetch_prevents_memory_overread_test);
+  RUN_TEST(fetch_preserves_existing_fatal_error_test);
   return UNITY_END();
 }
 

@@ -1,6 +1,22 @@
 #include "chip8/cpu.h"
 #include <stdint.h>
 
+uint16_t fetch(Chip8* chip8) {
+  if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
+    if (chip8->state != FATAL_ERROR) {
+      chip8->state = FATAL_ERROR;
+      chip8->error_code = ERR_PC_OUT_OF_BOUNDS;
+    }
+    return 0;
+  }
+
+  uint16_t hbyte = (uint16_t)chip8->memory.ram[chip8->cpu.pc];
+  uint16_t lbyte = (uint16_t)chip8->memory.ram[chip8->cpu.pc + 1];
+  chip8->cpu.pc += OPCODE_SIZE;
+
+  return (hbyte << 8) | lbyte;
+}
+
 decode_result decode(Chip8* chip8, uint16_t op) {
   switch (OPCODE_T(op)) {
     case 0x1:
