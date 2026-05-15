@@ -179,6 +179,46 @@ void fetch_preserves_existing_fatal_error_test(void) {
   TEST_ASSERT_EQUAL_INT(99, chip8.error_code);
 }
 
+void tick_handles_NULL_correctly_test(void) {
+  ASSERT_NO_CRASH(chip8_tick(NULL));
+}
+
+void tick_executes_fetch_and_decode_test(void) {
+  chip8.memory.ram[chip8.cpu.pc] = 0x61;
+  chip8.memory.ram[chip8.cpu.pc + 1] = 0xAB;
+  uint16_t pc_copy = chip8.cpu.pc;
+
+  chip8_tick(&chip8);
+
+  TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
+  TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
+}
+
+void tick_considers_chip8_state_test(void) {
+
+  uint16_t pc_copy = chip8.cpu.pc;
+  chip8_tick(&chip8);
+  TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
+
+  chip8.state = FATAL_ERROR;
+  chip8_tick(&chip8);
+  TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
+
+  chip8.cpu.i = MEMORY_SIZE;
+  chip8.state = RUNNING;
+  chip8.error_code = ERR_NONE;
+  chip8.memory.ram[chip8.cpu.pc] = 0xD0;
+  chip8.memory.ram[chip8.cpu.pc + 1] = 0x15;
+  pc_copy = chip8.cpu.pc;
+
+  chip8_tick(&chip8);
+
+  TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_DXYN_MEMORY_CORRUPTION, chip8.error_code);
+}
+
+
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
   RUN_TEST(op_1NNN_test);
@@ -195,6 +235,10 @@ int main(int argc, char *argv[]) {
   RUN_TEST(fetch_test);
   RUN_TEST(fetch_prevents_memory_overread_test);
   RUN_TEST(fetch_preserves_existing_fatal_error_test);
+
+  RUN_TEST(tick_handles_NULL_correctly_test);
+  RUN_TEST(tick_executes_fetch_and_decode_test);
+  RUN_TEST(tick_considers_chip8_state_test);
   return UNITY_END();
 }
 

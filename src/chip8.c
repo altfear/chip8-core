@@ -34,3 +34,16 @@ Chip8* chip8_create(void) {
 
   return chip8;
 }
+
+void chip8_tick(Chip8 *chip8) {
+  if (chip8 == NULL) return;
+
+  uint16_t op = 0;
+  if (chip8->state == RUNNING) {
+    op = fetch(chip8);
+  }
+
+  if (chip8->state == RUNNING) {
+    decode(chip8, op);
+  }
+}
