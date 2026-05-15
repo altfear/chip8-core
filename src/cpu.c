@@ -20,6 +20,8 @@ uint16_t fetch(Chip8* chip8) {
 
 decode_result decode(Chip8* chip8, uint16_t op) {
   switch (OPCODE_T(op)) {
+    case 0x0:
+      break;
     case 0x1:
       chip8->cpu.pc = OPCODE_NNN(op);
       break;
