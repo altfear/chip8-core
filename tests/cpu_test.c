@@ -2,6 +2,7 @@
 #include <unity.h>
 #include <string.h>
 
+#include "chip8/chip8.h"
 #include "chip8/cpu.h"
 #include "chip8/memory.h"
 #include "chip8/types.h"
@@ -10,11 +11,7 @@
 Chip8 chip8;
 
 void setUp(void) {
-  memset(&chip8, 0, sizeof(Chip8));
-  init_memory(&chip8.memory);
-  init_cpu(&chip8.cpu);
-  chip8.state = RUNNING;
-  chip8.error_code = ERR_NONE;
+  chip8_init(&chip8);
 }
 
 void tearDown(void) {}

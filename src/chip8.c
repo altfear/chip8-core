@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "chip8/chip8.h"
 #include "chip8/memory.h"
@@ -9,20 +10,27 @@
 
 
 
-Chip8* chip8_init(int argc, char *argv[]) {
-  Chip8 chip8 = {0};
-  init_memory(&chip8.memory);
-  init_cpu(&chip8.cpu);
-
-  uint32_t expected_hash = (uint32_t)strtoul(argv[2], NULL, 16);
-  load_rom(&chip8.memory, argv[1]);
-
-  if (verify_memory_crc32(&chip8.memory, expected_hash)) {
-      printf("CRC32 OK: %08X\n", expected_hash);
-  } else {
-      printf("CRC32 MISMATCH!\n");
-      return false;
+Chip8* chip8_init(Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return NULL;
   }
 
-  return true;
+  memset(chip8, 0, sizeof(Chip8));
+  init_memory(&chip8->memory);
+  init_cpu(&chip8->cpu);
+  chip8->state = RUNNING;
+  chip8->error_code = ERR_NONE;
+  return chip8;
+}
+
+Chip8* chip8_create(void) {
+  Chip8 *chip8 = calloc(1, sizeof(Chip8));
+
+  if (chip8 == NULL) {
+    return NULL;
+  }
+
+  chip8_init(chip8);
+
+  return chip8;
 }

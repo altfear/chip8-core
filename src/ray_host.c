@@ -3,8 +3,6 @@
 
 int main(int argc, char *argv[]) {
 
-  chip8_init(argc, argv);
-
   const int screenWidth = 800;
   const int screenHeight = 450;
 

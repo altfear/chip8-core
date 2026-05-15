@@ -7,7 +7,10 @@
 
 typedef struct Chip8 Chip8;
 
-Chip8* chip8_init(int argc, char *argv[]);
+
+Chip8* chip8_create(void);
+
+Chip8* chip8_init(Chip8 *chip8);
 
 void chip8_tick(Chip8 *chip8);
 
