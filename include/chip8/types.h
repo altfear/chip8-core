@@ -20,6 +20,7 @@
 typedef enum {
   ERR_NONE,
   ERR_PC_OUT_OF_BOUNDS,
+  ERR_DXYN_MEMORY_CORRUPTION
 } Chip8Error;
 
 typedef enum {

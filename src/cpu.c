@@ -1,4 +1,5 @@
 #include "chip8/cpu.h"
+#include "chip8/types.h"
 #include <stdint.h>
 
 uint16_t fetch(Chip8* chip8) {
@@ -42,23 +43,29 @@ void init_cpu(Chip8CPU *cpu) {
 }
 
 decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
-  chip8->cpu.v[0xf] = 0x0;
+
   size_t start = chip8->cpu.i;
-  uint8_t x = chip8->cpu.v[OPCODE_X(op)] % 64;
-  uint8_t y = chip8->cpu.v[OPCODE_Y(op)] % 32;
   uint8_t n = OPCODE_N(op);
-  uint64_t sprite_line_mask = 0x0;
-  uint8_t sprite_line = 0x0;
 
   if (start >= MEMORY_SIZE) {
+    chip8->state = FATAL_ERROR;
+    chip8->error_code = ERR_DXYN_MEMORY_CORRUPTION;
     return OP_DXYN_OUT_OF_BOUNDS;
   }
 
-  for (int i = 0; i < n; i++) {
-    if (start + i >= MEMORY_SIZE) {
-      return OP_DXYN_CLIPPED;
-    }
+  if (start + n > MEMORY_SIZE) {
+    chip8->state = FATAL_ERROR;
+    chip8->error_code = ERR_DXYN_MEMORY_CORRUPTION;
+    return OP_DXYN_CLIPPED;
+  }
 
+  uint8_t x = chip8->cpu.v[OPCODE_X(op)] % 64;
+  uint8_t y = chip8->cpu.v[OPCODE_Y(op)] % 32;
+  uint64_t sprite_line_mask = 0x0;
+  uint8_t sprite_line = 0x0;
+  chip8->cpu.v[0xf] = 0x0;
+
+  for (int i = 0; i < n; i++) {
     sprite_line = chip8->memory.ram[start + i];
     sprite_line_mask = (uint64_t)sprite_line << 56;
     sprite_line_mask >>= x;
