@@ -1,6 +1,7 @@
 #include "chip8/cpu.h"
 #include "chip8/types.h"
 #include <stdint.h>
+#include <string.h>
 
 uint16_t fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
@@ -21,6 +22,9 @@ uint16_t fetch(Chip8* chip8) {
 decode_result decode(Chip8* chip8, uint16_t op) {
   switch (OPCODE_T(op)) {
     case 0x0:
+      if (OPCODE_NN(op) == 0xE0) {
+        memset(chip8->display.vram, 0, VRAM_SIZE * sizeof(uint64_t));
+      }
       break;
     case 0x1:
       chip8->cpu.pc = OPCODE_NNN(op);

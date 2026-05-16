@@ -33,6 +33,20 @@ void setUp(void) {
 
 void tearDown(void) {}
 
+
+void op_00E0_test(void) {
+
+  uint64_t snapshot[32];
+  memcpy(snapshot, chip8.display.vram, VRAM_SIZE * sizeof(uint64_t));
+
+  chip8.display.vram[0] = -1;
+  chip8.display.vram[15] = -1;
+  chip8.display.vram[31] = -1;
+  decode(&chip8, 0x00E0);
+
+  TEST_ASSERT_EQUAL_MEMORY(snapshot, chip8.display.vram, VRAM_SIZE * sizeof(uint64_t));
+}
+
 void op_1NNN_test(void) {
   decode(&chip8, 0x1ABC);
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.pc);
@@ -221,6 +235,8 @@ void tick_considers_chip8_state_test(void) {
 
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
+
+  RUN_TEST(op_00E0_test);
   RUN_TEST(op_1NNN_test);
   RUN_TEST(op_6XNN_test);
   RUN_TEST(op_7XNN_test);
@@ -239,6 +255,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(tick_handles_NULL_correctly_test);
   RUN_TEST(tick_executes_fetch_and_decode_test);
   RUN_TEST(tick_considers_chip8_state_test);
+
   return UNITY_END();
 }
 
