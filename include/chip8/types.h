@@ -16,6 +16,7 @@
 #define FONT_START_ADDR 0x50
 
 #define VRAM_SIZE 32
+#define FRAMEBUFFER_SIZE (FRAMEBBUFFER_WIDTH * FRAMEBUFFER_HEIGHT)
 
 typedef enum {
   ERR_NONE,
@@ -48,7 +49,8 @@ typedef struct {
 
 typedef struct {
   uint64_t vram[VRAM_SIZE];
-  bool vram_changed;
+  uint8_t framebuffer[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];
+  bool framebuffer_is_dirty;
 } Chip8Display;
 
 typedef struct {
