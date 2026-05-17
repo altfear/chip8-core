@@ -273,6 +273,14 @@ void chip8_update_framebuffer_respects_is_dirty_flag_test(void) {
   TEST_ASSERT_EQUAL_MEMORY(empty_buffer, chip8.display.framebuffer, sizeof(chip8.display.framebuffer));
 }
 
+void chip8_is_framebuffer_dirty_test(void) {
+  TEST_ASSERT_EQUAL_INT(0, chip8_is_framebuffer_dirty(&chip8));
+
+  chip8.display.framebuffer_is_dirty = 1;
+  TEST_ASSERT_EQUAL_INT(1, chip8_is_framebuffer_dirty(&chip8));
+}
+
+
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
 
@@ -298,6 +306,7 @@ int main(int argc, char *argv[]) {
 
   RUN_TEST(chip8_update_framebuffer_test);
   RUN_TEST(chip8_update_framebuffer_respects_is_dirty_flag_test);
+  RUN_TEST(chip8_is_framebuffer_dirty_test);
 
   return UNITY_END();
 }

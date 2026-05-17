@@ -71,3 +71,7 @@ const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
   chip8->display.framebuffer_is_dirty = false;
   return &chip8->display.framebuffer;
 }
+
+bool chip8_is_framebuffer_dirty(const Chip8 *chip8) {
+  return chip8->display.framebuffer_is_dirty;
+}
