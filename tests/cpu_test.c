@@ -208,7 +208,7 @@ void tick_executes_fetch_and_decode_test(void) {
   TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
 }
 
-void tick_considers_chip8_state_test(void) {
+void tick_respects_chip8_state_test(void) {
 
   uint16_t pc_copy = chip8.cpu.pc;
   chip8_tick(&chip8);
@@ -294,7 +294,7 @@ int main(int argc, char *argv[]) {
 
   RUN_TEST(tick_handles_NULL_correctly_test);
   RUN_TEST(tick_executes_fetch_and_decode_test);
-  RUN_TEST(tick_considers_chip8_state_test);
+  RUN_TEST(tick_respects_chip8_state_test);
 
   RUN_TEST(chip8_update_framebuffer_test);
   RUN_TEST(chip8_update_framebuffer_respects_is_dirty_flag_test);
