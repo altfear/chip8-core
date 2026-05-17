@@ -280,6 +280,18 @@ void chip8_is_framebuffer_dirty_test(void) {
   TEST_ASSERT_EQUAL_INT(1, chip8_is_framebuffer_dirty(&chip8));
 }
 
+void chip8_load_rom_test(void) {
+  TEST_IGNORE();
+}
+
+void chip8_verify_rom_crc32_test(void) {
+  TEST_IGNORE();
+}
+
+void chip8_get_rom_crc32_test(void) {
+  TEST_IGNORE();
+}
+
 
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
@@ -307,6 +319,10 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_update_framebuffer_test);
   RUN_TEST(chip8_update_framebuffer_respects_is_dirty_flag_test);
   RUN_TEST(chip8_is_framebuffer_dirty_test);
+
+  RUN_TEST(chip8_load_rom_test);
+  RUN_TEST(chip8_verify_rom_crc32_test);
+  RUN_TEST(chip8_get_rom_crc32_test);
 
   return UNITY_END();
 }

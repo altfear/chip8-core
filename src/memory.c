@@ -38,9 +38,14 @@ bool load_rom(Chip8Memory *memory, const char *filename) {
 
 }
 
-bool verify_memory_crc32(Chip8Memory *memory, uint32_t hash) {
+bool verify_memory_crc32(const Chip8Memory *memory, uint32_t hash) {
   uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)memory->ram + ROM_START_ADDR, (uInt)memory->rom_size);
   return calculated_hash == hash;
+}
+
+uint32_t get_rom_crc32(const Chip8Memory *memory) {
+  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)memory->ram + ROM_START_ADDR, (uInt)memory->rom_size);
+  return calculated_hash;
 }
 
 

@@ -24,6 +24,12 @@ bool chip8_is_framebuffer_dirty(const Chip8 *chip8);
 
 void chip8_destroy(Chip8 *chip8);
 
+bool chip8_load_rom(Chip8 *chip8, const char *rom_path);
+
+bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash);
+
+uint32_t chip8_get_rom_crc32(const Chip8 *chip8);
+
 void chip8_timers_tick(Chip8 *chip8);
 
 bool chip8_is_beep(const Chip8 *chip8);
