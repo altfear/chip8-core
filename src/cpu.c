@@ -22,7 +22,7 @@ uint16_t fetch(Chip8* chip8) {
 decode_result decode(Chip8* chip8, uint16_t op) {
   switch (OPCODE_T(op)) {
     case 0x0:
-      if (OPCODE_NN(op) == 0xE0) {
+      if (op == 0x00E0) {
         memset(chip8->display.vram, 0, VRAM_SIZE * sizeof(uint64_t));
       }
       break;
