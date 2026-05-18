@@ -39,11 +39,13 @@ void op_00E0_test(void) {
   uint64_t snapshot[32];
   memcpy(snapshot, chip8.display.vram, VRAM_SIZE * sizeof(uint64_t));
 
+  chip8.display.framebuffer_is_dirty = false;
   chip8.display.vram[0] = -1;
   chip8.display.vram[15] = -1;
   chip8.display.vram[31] = -1;
   decode(&chip8, 0x00E0);
 
+  TEST_ASSERT_EQUAL_INT(1, chip8.display.framebuffer_is_dirty);
   TEST_ASSERT_EQUAL_MEMORY(snapshot, chip8.display.vram, VRAM_SIZE * sizeof(uint64_t));
 }
 
@@ -75,6 +77,7 @@ void op_DXYN_draw_test(void) {
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 4;
+  chip8.display.framebuffer_is_dirty = false;
 
   decode(&chip8, 0xD015);
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
@@ -85,6 +88,8 @@ void op_DXYN_draw_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0900000000000000, chip8.display.vram[7]);
   TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[8]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
+
+  TEST_ASSERT_EQUAL_INT(1, chip8.display.framebuffer_is_dirty);
 }
 
 void op_DXYN_erase_test(void) {

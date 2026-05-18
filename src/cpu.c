@@ -24,6 +24,7 @@ decode_result decode(Chip8* chip8, uint16_t op) {
     case 0x0:
       if (op == 0x00E0) {
         memset(chip8->display.vram, 0, VRAM_SIZE * sizeof(uint64_t));
+        chip8->display.framebuffer_is_dirty = true;
       }
       break;
     case 0x1:
@@ -83,5 +84,6 @@ decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
       chip8->display.vram[y + i] ^= sprite_line_mask;
     }
   }
+  chip8->display.framebuffer_is_dirty = true;
   return OP_SUCCESS;
 }
