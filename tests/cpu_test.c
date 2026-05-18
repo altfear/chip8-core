@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdio.h>
 #include <unity.h>
 #include <string.h>
 
@@ -297,6 +298,24 @@ void chip8_get_rom_crc32_test(void) {
   TEST_IGNORE();
 }
 
+void ibm_logo_test(void) {
+  chip8_load_rom(&chip8, "./tests/roms/2-ibm-logo.ch8");
+
+  for (int tick = 0; tick < 20; tick++) {
+    chip8_tick(&chip8);
+  }
+
+  const framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+
+  uint8_t fb_test_dump[2048];
+  FILE* f = fopen("./tests/dumps/fb_ibm_logo.dump", "rb");
+  TEST_ASSERT_NOT_NULL(f);
+  fread(fb_test_dump, 1, 2048, f);
+  fclose(f);
+
+  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(framebuffer_t));
+}
+
 
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
@@ -328,6 +347,8 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_load_rom_test);
   RUN_TEST(chip8_verify_rom_crc32_test);
   RUN_TEST(chip8_get_rom_crc32_test);
+
+  RUN_TEST(ibm_logo_test);
 
   return UNITY_END();
 }
