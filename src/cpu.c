@@ -20,29 +20,48 @@ uint16_t fetch(Chip8* chip8) {
 }
 
 decode_result decode(Chip8* chip8, uint16_t op) {
+  decode_result d_result = OP_PROCESSING;
   switch (OPCODE_T(op)) {
     case 0x0:
       if (op == 0x00E0) {
         memset(chip8->display.vram, 0, VRAM_SIZE * sizeof(uint64_t));
         chip8->display.framebuffer_is_dirty = true;
+        d_result = OP_SUCCESS;
       }
       break;
     case 0x1:
       chip8->cpu.pc = OPCODE_NNN(op);
+      d_result = OP_SUCCESS;
       break;
     case 0x6:
       chip8->cpu.v[OPCODE_X(op)] = OPCODE_NN(op);
+      d_result = OP_SUCCESS;
       break;
     case 0x7:
       chip8->cpu.v[OPCODE_X(op)] += OPCODE_NN(op);
+      d_result = OP_SUCCESS;
       break;
     case 0xA:
       chip8->cpu.i = OPCODE_NNN(op);
+      d_result = OP_SUCCESS;
       break;
     case 0xD:
-      return decode_DXYN(chip8, op);
+      d_result = decode_DXYN(chip8, op);
+      break;
   }
-  return OP_SUCCESS;
+
+  switch (d_result) {
+    case OP_PROCESSING:
+      if (chip8->state != FATAL_ERROR) {
+        chip8->state = FATAL_ERROR;
+        chip8->error_code = ERR_UNKNOWN_OPCODE;
+      }
+      return OP_UNKNOWN;
+    case OP_SUCCESS:
+      return OP_SUCCESS;
+    default:
+      return d_result;
+  }
 }
 
 void init_cpu(Chip8CPU *cpu) {

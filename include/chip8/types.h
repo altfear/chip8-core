@@ -21,7 +21,8 @@
 typedef enum {
   ERR_NONE,
   ERR_PC_OUT_OF_BOUNDS,
-  ERR_DXYN_MEMORY_CORRUPTION
+  ERR_DXYN_MEMORY_CORRUPTION,
+  ERR_UNKNOWN_OPCODE
 } Chip8Error;
 
 typedef enum {
@@ -69,6 +70,7 @@ struct Chip8 {
 };
 
 typedef enum {
+  OP_PROCESSING,
   OP_SUCCESS,
   OP_FAIL,
   OP_DXYN_CLIPPED,

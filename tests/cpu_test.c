@@ -161,6 +161,18 @@ void op_DXYN_prevents_memory_overread(void) {
   TEST_ASSERT_EQUAL_INT(ERR_DXYN_MEMORY_CORRUPTION, chip8.error_code);
 }
 
+void decode_handles_unknown_opcodes_test(void) {
+  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x5123));
+  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x912F));
+  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x8128));
+  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0xE1FF));
+  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0xF111));
+
+  TEST_ASSERT_EQUAL_INT(chip8.error_code, ERR_UNKNOWN_OPCODE);
+  TEST_ASSERT_EQUAL_INT(chip8.state, FATAL_ERROR);
+}
+
+
 void fetch_test(void) {
   uint16_t pc_init = chip8.cpu.pc;
 
@@ -331,6 +343,8 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_DXYN_prevents_memory_corruption_test);
   RUN_TEST(op_DXYN_prevents_overflow_x_test);
   RUN_TEST(op_DXYN_prevents_memory_overread);
+
+  RUN_TEST(decode_handles_unknown_opcodes_test);
 
   RUN_TEST(fetch_test);
   RUN_TEST(fetch_prevents_memory_overread_test);
