@@ -18,6 +18,10 @@ bool write_framebuffer_dump(const framebuffer_t* fb) {
 }
 
 int main(int argc, char *argv[]) {
+  if (argc < 2) {
+    fprintf(stderr, "Rom path is not specified\n");
+    return 0;
+  }
 
   const int screen_width = FRAMEBUFFER_WIDTH * SCALE;
   const int screen_height = FRAMEBUFFER_HEIGHT * SCALE;
@@ -33,7 +37,8 @@ int main(int argc, char *argv[]) {
   const framebuffer_t* framebuffer = {0};
   Chip8* chip8 = chip8_create();
 
-  chip8_load_rom(chip8, "./tests/roms/2-ibm-logo.ch8");
+  // chip8_load_rom(chip8, "./tests/roms/2-ibm-logo.ch8");
+  chip8_load_rom(chip8, argv[1]);
 
   while (!WindowShouldClose()) {
 
