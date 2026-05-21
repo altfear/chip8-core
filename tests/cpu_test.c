@@ -310,6 +310,28 @@ void chip8_get_rom_crc32_test(void) {
   TEST_IGNORE();
 }
 
+void chip8_get_status_test(void) {
+  chip8.state = FATAL_ERROR;
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8_get_status(&chip8));
+
+  ASSERT_NO_CRASH(chip8_get_status(NULL));
+}
+
+void chip8_get_error_code_test(void) {
+  chip8.error_code = ERR_UNKNOWN_OPCODE;
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN_OPCODE, chip8_get_error_code(&chip8));
+
+  ASSERT_NO_CRASH(chip8_get_error_code(NULL));
+}
+
+void chip8_get_error_message_test(void) {
+  TEST_ASSERT_NULL(chip8_get_error_message(999));
+  TEST_ASSERT_NULL(chip8_get_error_message(ERR_NONE));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_PC_OUT_OF_BOUNDS));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_DXYN_MEMORY_CORRUPTION));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_UNKNOWN_OPCODE));
+}
+
 void ibm_logo_test(void) {
   chip8_load_rom(&chip8, "./tests/roms/2-ibm-logo.ch8");
 
@@ -361,6 +383,10 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_load_rom_test);
   RUN_TEST(chip8_verify_rom_crc32_test);
   RUN_TEST(chip8_get_rom_crc32_test);
+
+  RUN_TEST(chip8_get_status_test);
+  RUN_TEST(chip8_get_error_code_test);
+  RUN_TEST(chip8_get_error_message_test);
 
   RUN_TEST(ibm_logo_test);
 

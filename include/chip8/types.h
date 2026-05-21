@@ -18,21 +18,6 @@
 #define VRAM_SIZE 32
 #define FRAMEBUFFER_SIZE (FRAMEBBUFFER_WIDTH * FRAMEBUFFER_HEIGHT)
 
-typedef enum {
-  ERR_NONE,
-  ERR_PC_OUT_OF_BOUNDS,
-  ERR_DXYN_MEMORY_CORRUPTION,
-  ERR_UNKNOWN_OPCODE
-} Chip8Error;
-
-typedef enum {
-  RUNNING,
-  PAUSED,
-  WAITING_FOR_INPUT,
-  STOPPED,
-  FATAL_ERROR,
-} Chip8State;
-
 typedef struct {
   uint16_t pc;
   uint16_t i;

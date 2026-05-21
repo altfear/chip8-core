@@ -8,6 +8,23 @@
 #define FRAMEBUFFER_WIDTH 64
 #define FRAMEBUFFER_HEIGHT 32
 
+typedef enum {
+  ERR_CHIP8_DOES_NOT_EXIST = -1,
+  ERR_NONE,
+  ERR_PC_OUT_OF_BOUNDS,
+  ERR_DXYN_MEMORY_CORRUPTION,
+  ERR_UNKNOWN_OPCODE
+} Chip8Error;
+
+typedef enum {
+  DOES_NOT_EXIST = -1,
+  RUNNING,
+  PAUSED,
+  WAITING_FOR_INPUT,
+  STOPPED,
+  FATAL_ERROR,
+} Chip8State;
+
 typedef uint8_t framebuffer_t[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];
 
 typedef struct Chip8 Chip8;
@@ -38,8 +55,10 @@ void chip8_send_keyboard(Chip8 *chip8, uint16_t keyboard);
 
 size_t chip8_get_size(const Chip8 *chip8);
 
-int chip8_get_status(const Chip8 *chip8);
+Chip8State chip8_get_status(const Chip8 *chip8);
 
-int chip8_get_error_code(const Chip8 *chip8);
+Chip8Error chip8_get_error_code(const Chip8 *chip8);
+
+const char* chip8_get_error_message(Chip8Error error_code);
 
 #endif
