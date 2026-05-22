@@ -8,7 +8,7 @@
 
 bool write_framebuffer_dump(const framebuffer_t* fb) {
   FILE* f = fopen("./tests/dumps/fb_ibm_logo.dump", "wb");
-  if (f != NULL) {
+  if (f != NULL && fb != NULL) {
     fwrite(fb, sizeof(framebuffer_t), 1, f);
     fclose(f);
     return 0;
@@ -18,10 +18,15 @@ bool write_framebuffer_dump(const framebuffer_t* fb) {
 }
 
 int main(int argc, char *argv[]) {
+
   if (argc < 2) {
     fprintf(stderr, "Rom path is not specified\n");
-    return 0;
+    return 1;
   }
+
+  int exit_code = 0;
+
+  SetTraceLogLevel(LOG_WARNING);
 
   const int screen_width = FRAMEBUFFER_WIDTH * SCALE;
   const int screen_height = FRAMEBUFFER_HEIGHT * SCALE;
@@ -34,36 +39,48 @@ int main(int argc, char *argv[]) {
   Texture2D framebuffer_texture = LoadTextureFromImage(framebuffer_image);
   SetTextureFilter(framebuffer_texture, TEXTURE_FILTER_POINT);
 
-  const framebuffer_t* framebuffer = {0};
+  const framebuffer_t* framebuffer = NULL;
   Chip8* chip8 = chip8_create();
 
-  // chip8_load_rom(chip8, "./tests/roms/2-ibm-logo.ch8");
-  chip8_load_rom(chip8, argv[1]);
+  if (!chip8_load_rom(chip8, argv[1])) {
+    fprintf(stderr, "Error: Failed to load ROM %s\n", argv[1]);
+    exit_code = 1;
+    goto cleanup_and_exit;
+  }
+
+  bool error_message_printed = false;
 
   while (!WindowShouldClose()) {
+
+    if ((chip8_get_status(chip8) == FATAL_ERROR) && !error_message_printed) {
+      printf("Fatal error: ");
+      printf("%s\n", chip8_get_error_message(chip8_get_error_code(chip8)));
+      error_message_printed = true;
+    }
 
     if (IsKeyPressed(KEY_F1)) {
       write_framebuffer_dump(framebuffer);
     }
 
-    for (int i = 0; i < TICKS_IN_SECOND; i++) {
-      chip8_tick(chip8);
-    }
+    if (chip8_get_status(chip8) == RUNNING) {
 
-    if (chip8_is_framebuffer_dirty(chip8)) {
-      framebuffer = chip8_update_framebuffer(chip8);
-
-      ImageClearBackground(&framebuffer_image, BLACK);
-
-      for (int y = 0; y < FRAMEBUFFER_HEIGHT; y++) {
-        for (int x = 0; x < FRAMEBUFFER_WIDTH; x++) {
-          if ((*framebuffer)[y][x]) {
-            pixels[y * FRAMEBUFFER_WIDTH + x] = WHITE;
-          }
-        }
+      for (int i = 0; i < TICKS_IN_SECOND; i++) {
+        chip8_tick(chip8);
       }
 
-      UpdateTexture(framebuffer_texture, framebuffer_image.data);
+      if (chip8_is_framebuffer_dirty(chip8)) {
+        framebuffer = chip8_update_framebuffer(chip8);
+
+        for (int y = 0; y < FRAMEBUFFER_HEIGHT; y++) {
+          for (int x = 0; x < FRAMEBUFFER_WIDTH; x++) {
+            if ((*framebuffer)[y][x]) {
+              pixels[y * FRAMEBUFFER_WIDTH + x] = WHITE;
+            }
+          }
+        }
+
+        UpdateTexture(framebuffer_texture, framebuffer_image.data);
+      }
     }
 
     BeginDrawing();
@@ -75,10 +92,10 @@ int main(int argc, char *argv[]) {
     EndDrawing();
   }
 
-  UnloadImage(framebuffer_image);
-  UnloadTexture(framebuffer_texture);
-  chip8_destroy(chip8);
-  CloseWindow();
-
-  return 0;
+  cleanup_and_exit:
+    UnloadImage(framebuffer_image);
+    UnloadTexture(framebuffer_texture);
+    chip8_destroy(chip8);
+    CloseWindow();
+    return exit_code;
 }
