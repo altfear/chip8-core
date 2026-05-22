@@ -6,17 +6,6 @@
 #define TICKS_IN_SECOND 10
 #define FPS 60
 
-bool write_framebuffer_dump(const framebuffer_t* fb) {
-  FILE* f = fopen("./tests/dumps/fb_ibm_logo.dump", "wb");
-  if (f != NULL && fb != NULL) {
-    fwrite(fb, sizeof(framebuffer_t), 1, f);
-    fclose(f);
-    return 0;
-  } else {
-    return 1;
-  }
-}
-
 int main(int argc, char *argv[]) {
 
   if (argc < 2) {
@@ -56,10 +45,6 @@ int main(int argc, char *argv[]) {
       printf("Fatal error: ");
       printf("%s\n", chip8_get_error_message(chip8_get_error_code(chip8)));
       error_message_printed = true;
-    }
-
-    if (IsKeyPressed(KEY_F1)) {
-      write_framebuffer_dump(framebuffer);
     }
 
     if (chip8_get_status(chip8) == RUNNING) {
