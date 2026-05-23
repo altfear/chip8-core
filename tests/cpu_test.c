@@ -259,17 +259,17 @@ void chip8_update_framebuffer_test(void) {
   chip8_update_framebuffer(&chip8);
 
   TEST_ASSERT_EQUAL_INT(0, chip8.display.framebuffer_is_dirty);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[0][0]);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[0][31]);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[0][63]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[0][0]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[0][31]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[0][63]);
 
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[15][0]);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[15][31]);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[15][63]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[15][0]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[15][31]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[15][63]);
 
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[31][0]);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[31][31]);
-  TEST_ASSERT_EQUAL_UINT8(1, chip8.display.framebuffer[31][63]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[31][0]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[31][31]);
+  TEST_ASSERT_EQUAL_UINT8(255, chip8.display.framebuffer[31][63]);
 
   TEST_ASSERT_EQUAL_UINT8(0, chip8.display.framebuffer[15][1]);
   TEST_ASSERT_EQUAL_UINT8(0, chip8.display.framebuffer[15][30]);
