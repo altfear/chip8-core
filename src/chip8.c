@@ -124,6 +124,14 @@ const char* chip8_get_error_message(Chip8Error error_code) {
   }
 }
 
+const char* chip8_get_current_error_message(const Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return NULL;
+  } else {
+    return chip8_get_error_message(chip8_get_error_code(chip8));
+  }
+}
+
 bool chip8_should_tick(const Chip8 *chip8) {
   switch (chip8->state) {
     case RUNNING:

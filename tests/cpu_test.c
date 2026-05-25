@@ -332,6 +332,11 @@ void chip8_get_error_message_test(void) {
   TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_UNKNOWN_OPCODE));
 }
 
+void chip8_get_current_error_message_test(void) {
+  ASSERT_NO_CRASH(chip8_get_current_error_message(NULL));
+  TEST_ASSERT_NULL(chip8_get_current_error_message(NULL));
+}
+
 void chip8_should_tick_test(void) {
   chip8.state = RUNNING,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
@@ -427,6 +432,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_get_status_test);
   RUN_TEST(chip8_get_error_code_test);
   RUN_TEST(chip8_get_error_message_test);
+  RUN_TEST(chip8_get_current_error_message_test);
 
   RUN_TEST(chip8_should_tick_test);
   RUN_TEST(chip8_should_terminate_test);
