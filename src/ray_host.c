@@ -50,7 +50,7 @@ int main(int argc, char *argv[]) {
 
   int exit_code = 0;
   if (chip8_get_status(chip8) == FATAL_ERROR) {
-    fprintf(stderr, "Fatal error: %s\n", chip8_get_error_message(chip8_get_error_code(chip8)));
+    fprintf(stderr, "Fatal error: %s\n", chip8_get_current_error_message(chip8));
     exit_code = 1;
   }
   chip8_destroy(chip8);
