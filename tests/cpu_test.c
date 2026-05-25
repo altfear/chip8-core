@@ -44,32 +44,33 @@ void op_00E0_test(void) {
   chip8.display.vram[0] = -1;
   chip8.display.vram[15] = -1;
   chip8.display.vram[31] = -1;
-  decode(&chip8, 0x00E0);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x00E0));
 
   TEST_ASSERT_EQUAL_INT(1, chip8.display.framebuffer_is_dirty);
   TEST_ASSERT_EQUAL_MEMORY(snapshot, chip8.display.vram, VRAM_SIZE * sizeof(uint64_t));
 }
 
 void op_1NNN_test(void) {
-  decode(&chip8, 0x1ABC);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x1ABC));
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.pc);
 }
 
 void op_6XNN_test(void) {
-  decode(&chip8, 0x61AB);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x61AB));
   TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
 }
 
 void op_7XNN_test(void) {
-  decode(&chip8, 0x71AB);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x71AB));
   TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
-  decode(&chip8, 0x71AB);
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x71AB));
   TEST_ASSERT_EQUAL_HEX8(0x56, chip8.cpu.v[0x1]);
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
 }
 
 void op_ANNN_test(void) {
-  decode(&chip8, 0xAABC);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xAABC));
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.i);
 }
 
@@ -80,7 +81,7 @@ void op_DXYN_draw_test(void) {
   chip8.cpu.v[1] = 4;
   chip8.display.framebuffer_is_dirty = false;
 
-  decode(&chip8, 0xD015);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xD015));
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
   TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[4]);
@@ -99,8 +100,10 @@ void op_DXYN_erase_test(void) {
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 4;
 
-  decode(&chip8, 0xD015);
-  decode(&chip8, 0xD015);
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xD015));
+
   TEST_ASSERT_EQUAL_HEX8(0x1, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[4]);
@@ -117,7 +120,7 @@ void op_DXYN_prevents_memory_corruption_test(void) {
   chip8.cpu.v[1] = 30;
   Chip8 snapshot = chip8;
 
-  decode(&chip8, 0xD015);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xD015));
 
   memset(&chip8.display, 0, sizeof(Chip8Display));
   TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
@@ -129,7 +132,8 @@ void op_DXYN_prevents_overflow_x_test(void) {
   chip8.cpu.v[1] = 4;
   chip8.cpu.i = 0x50;
 
-  decode(&chip8, 0xD015);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xD015));
+
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
   TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[4]);
@@ -164,12 +168,13 @@ void op_DXYN_prevents_memory_overread(void) {
 void op_3XNN_test(void) {
   chip8.cpu.pc = 600;
   chip8.cpu.v[1] = 0xAA;
-  decode(&chip8, 0x31AA);
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x31AA));
   TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
 
   chip8.cpu.pc = 600;
   chip8.cpu.v[1] = 0xFF;
-  decode(&chip8, 0x31AA);
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x31AA));
   TEST_ASSERT_EQUAL_UINT16(600, chip8.cpu.pc);
 }
 
