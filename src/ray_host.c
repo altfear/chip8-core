@@ -30,8 +30,8 @@ int main(int argc, char *argv[]) {
 
   SetTextureFilter(framebuffer_texture, TEXTURE_FILTER_POINT);
 
-  while (!WindowShouldClose() && chip8_get_status(chip8) != FATAL_ERROR) {
-    if (chip8_get_status(chip8) == RUNNING) {
+  while (!WindowShouldClose() && !chip8_should_terminate(chip8)) {
+    if (chip8_should_tick(chip8)) {
       for (int i = 0; i < TICKS_PER_FRAME; i++) chip8_tick(chip8);
 
       if (chip8_is_framebuffer_dirty(chip8)) {
