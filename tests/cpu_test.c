@@ -161,6 +161,58 @@ void op_DXYN_prevents_memory_overread(void) {
   TEST_ASSERT_EQUAL_INT(ERR_DXYN_MEMORY_CORRUPTION, chip8.error_code);
 }
 
+void op_3XNN_test(void) {
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xAA;
+  decode(&chip8, 0x31AA);
+  TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
+
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xFF;
+  decode(&chip8, 0x31AA);
+  TEST_ASSERT_EQUAL_UINT16(600, chip8.cpu.pc);
+}
+
+void op_4XNN_test(void) {
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xAA;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x41AA));
+  TEST_ASSERT_EQUAL_UINT16(600, chip8.cpu.pc);
+
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xFF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x41AA));
+  TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
+}
+
+void op_5XY0_test(void) {
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xAA;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x5120));
+  TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
+
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xFF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x5120));
+  TEST_ASSERT_EQUAL_UINT16(600, chip8.cpu.pc);
+}
+
+void op_9XY0_test(void) {
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xAA;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x9120));
+  TEST_ASSERT_EQUAL_UINT16(600, chip8.cpu.pc);
+
+  chip8.cpu.pc = 600;
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xFF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x9120));
+  TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
+}
+
 void decode_handles_unknown_opcodes_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x5123));
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x912F));
@@ -410,6 +462,11 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_DXYN_prevents_memory_corruption_test);
   RUN_TEST(op_DXYN_prevents_overflow_x_test);
   RUN_TEST(op_DXYN_prevents_memory_overread);
+
+  RUN_TEST(op_3XNN_test);
+  RUN_TEST(op_4XNN_test);
+  RUN_TEST(op_5XY0_test);
+  RUN_TEST(op_9XY0_test);
 
   RUN_TEST(decode_handles_unknown_opcodes_test);
 

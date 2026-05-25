@@ -29,22 +29,59 @@ decode_result decode(Chip8* chip8, uint16_t op) {
         d_result = OP_SUCCESS;
       }
       break;
+
     case 0x1:
       chip8->cpu.pc = OPCODE_NNN(op);
       d_result = OP_SUCCESS;
       break;
+
+    case 0x3:
+      if (chip8->cpu.v[OPCODE_X(op)] == OPCODE_NN(op)) chip8->cpu.pc += 2;
+      d_result = OP_SUCCESS;
+      break;
+
+    case 0x4:
+      if (chip8->cpu.v[OPCODE_X(op)] != OPCODE_NN(op)) chip8->cpu.pc += 2;
+        d_result = OP_SUCCESS;
+      break;
+
+    case 0x5:
+      if (OPCODE_N(op) != 0) {
+        d_result = OP_UNKNOWN;
+        break;
+      }
+      if (chip8->cpu.v[OPCODE_X(op)] == chip8->cpu.v[OPCODE_Y(op)]) {
+        chip8->cpu.pc += 2;
+      }
+      d_result = OP_SUCCESS;
+      break;
+
+    case 0x9:
+      if (OPCODE_N(op) != 0) {
+        d_result = OP_UNKNOWN;
+        break;
+      }
+      if (chip8->cpu.v[OPCODE_X(op)] != chip8->cpu.v[OPCODE_Y(op)]) {
+        chip8->cpu.pc += 2;
+      }
+      d_result = OP_SUCCESS;
+      break;
+
     case 0x6:
       chip8->cpu.v[OPCODE_X(op)] = OPCODE_NN(op);
       d_result = OP_SUCCESS;
       break;
+
     case 0x7:
       chip8->cpu.v[OPCODE_X(op)] += OPCODE_NN(op);
       d_result = OP_SUCCESS;
       break;
+
     case 0xA:
       chip8->cpu.i = OPCODE_NNN(op);
       d_result = OP_SUCCESS;
       break;
+
     case 0xD:
       d_result = decode_DXYN(chip8, op);
       break;
