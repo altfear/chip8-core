@@ -332,6 +332,46 @@ void chip8_get_error_message_test(void) {
   TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_UNKNOWN_OPCODE));
 }
 
+void chip8_should_tick_test(void) {
+  chip8.state = RUNNING,
+  TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
+
+  chip8.state = PAUSED,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
+
+  chip8.state = WAITING_FOR_INPUT,
+  TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
+
+  chip8.state = STOPPED,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
+
+  chip8.state = FATAL_ERROR,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
+
+  chip8.state = 99,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
+}
+
+void chip8_should_terminate_test(void) {
+  chip8.state = RUNNING,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
+
+  chip8.state = PAUSED,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
+
+  chip8.state = WAITING_FOR_INPUT,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
+
+  chip8.state = STOPPED,
+  TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
+
+  chip8.state = FATAL_ERROR,
+  TEST_ASSERT_EQUAL_INT(1, chip8_should_terminate(&chip8));
+
+  chip8.state = 99,
+  TEST_ASSERT_EQUAL_INT(1, chip8_should_terminate(&chip8));
+}
+
 void ibm_logo_test(void) {
   chip8_load_rom(&chip8, "./tests/roms/2-ibm-logo.ch8");
 
@@ -387,6 +427,9 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_get_status_test);
   RUN_TEST(chip8_get_error_code_test);
   RUN_TEST(chip8_get_error_message_test);
+
+  RUN_TEST(chip8_should_tick_test);
+  RUN_TEST(chip8_should_terminate_test);
 
   RUN_TEST(ibm_logo_test);
 

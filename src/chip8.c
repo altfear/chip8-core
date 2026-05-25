@@ -123,3 +123,30 @@ const char* chip8_get_error_message(Chip8Error error_code) {
       return NULL;
   }
 }
+
+bool chip8_should_tick(const Chip8 *chip8) {
+  switch (chip8->state) {
+    case RUNNING:
+    case WAITING_FOR_INPUT:
+      return true;
+
+    case PAUSED:
+    case STOPPED:
+    default:
+      return false;
+  }
+}
+
+bool chip8_should_terminate(const Chip8 *chip8) {
+  switch (chip8->state) {
+    case RUNNING:
+    case PAUSED:
+    case WAITING_FOR_INPUT:
+    case STOPPED:
+      return false;
+
+    case FATAL_ERROR:
+    default:
+      return true;
+  }
+}
