@@ -50,9 +50,50 @@ void op_00E0_test(void) {
   TEST_ASSERT_EQUAL_MEMORY(snapshot, chip8.display.vram, VRAM_SIZE * sizeof(uint64_t));
 }
 
+void op_00EE_test(void) {
+  chip8.cpu.stack[1] = 0xAAA;
+  chip8.cpu.sp = 2;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x00EE));
+
+  TEST_ASSERT_EQUAL_UINT16(1, chip8.cpu.sp);
+  TEST_ASSERT_EQUAL_UINT16(0xAAA, chip8.cpu.pc);
+
+
+  chip8.cpu.stack[0] = 0xBBB;
+  chip8.cpu.sp = 0;
+  chip8.cpu.pc = 0xAAA;
+
+  TEST_ASSERT_EQUAL_INT(OP_STACK_UNDERFLOW, decode(&chip8, 0x00EE));
+
+  TEST_ASSERT_EQUAL_UINT16(0xAAA, chip8.cpu.pc);
+}
+
 void op_1NNN_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x1ABC));
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.pc);
+}
+
+void op_2NNN_test(void) {
+  chip8.cpu.sp = 2;
+  chip8.cpu.pc = 0xBBB;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x2AAA));
+
+  TEST_ASSERT_EQUAL_UINT16(0xAAA, chip8.cpu.pc);
+  TEST_ASSERT_EQUAL_UINT16(0xBBB, chip8.cpu.stack[2]);
+  TEST_ASSERT_EQUAL_UINT8(3, chip8.cpu.sp);
+
+
+  chip8.cpu.sp = 16;
+  chip8.cpu.pc = 0xBBB;
+  chip8.cpu.stack[15] = 0xAAA;
+
+  TEST_ASSERT_EQUAL_INT(OP_STACK_OVERFLOW, decode(&chip8, 0x2CCC));
+
+  TEST_ASSERT_EQUAL_UINT16(0xBBB, chip8.cpu.pc);
+  TEST_ASSERT_EQUAL_UINT16(0xAAA, chip8.cpu.stack[15]);
+  TEST_ASSERT_EQUAL_UINT8(16, chip8.cpu.sp);
 }
 
 void op_6XNN_test(void) {
@@ -457,7 +498,9 @@ int main(int argc, char *argv[]) {
   UNITY_BEGIN();
 
   RUN_TEST(op_00E0_test);
+  RUN_TEST(op_00EE_test);
   RUN_TEST(op_1NNN_test);
+  RUN_TEST(op_2NNN_test);
   RUN_TEST(op_6XNN_test);
   RUN_TEST(op_7XNN_test);
   RUN_TEST(op_ANNN_test);

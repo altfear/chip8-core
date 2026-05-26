@@ -60,6 +60,8 @@ typedef enum {
   OP_FAIL,
   OP_DXYN_CLIPPED,
   OP_DXYN_OUT_OF_BOUNDS,
+  OP_STACK_UNDERFLOW,
+  OP_STACK_OVERFLOW,
   OP_UNKNOWN,
 } decode_result;
 

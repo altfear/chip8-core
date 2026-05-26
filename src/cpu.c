@@ -27,11 +27,35 @@ decode_result decode(Chip8* chip8, uint16_t op) {
         memset(chip8->display.vram, 0, VRAM_SIZE * sizeof(uint64_t));
         chip8->display.framebuffer_is_dirty = true;
         d_result = OP_SUCCESS;
+        break;
       }
+      if (op == 0x00EE) {
+        if (chip8->cpu.sp > 0) {
+          chip8->cpu.sp--;
+          chip8->cpu.pc = chip8->cpu.stack[chip8->cpu.sp];
+          d_result = OP_SUCCESS;
+          break;
+        } else {
+          d_result = OP_STACK_UNDERFLOW;
+          break;
+        }
+      }
+      d_result = OP_SUCCESS;
       break;
 
     case 0x1:
       chip8->cpu.pc = OPCODE_NNN(op);
+      d_result = OP_SUCCESS;
+      break;
+
+    case 0x2:
+      if (chip8->cpu.sp < STACK_SIZE) {
+        chip8->cpu.stack[chip8->cpu.sp++] = chip8->cpu.pc;
+        chip8->cpu.pc = OPCODE_NNN(op);
+      } else {
+        d_result = OP_STACK_OVERFLOW;
+        break;
+      }
       d_result = OP_SUCCESS;
       break;
 
@@ -94,8 +118,24 @@ decode_result decode(Chip8* chip8, uint16_t op) {
         chip8->error_code = ERR_UNKNOWN_OPCODE;
       }
       return OP_UNKNOWN;
+
+    case OP_STACK_UNDERFLOW:
+      if (chip8->state != FATAL_ERROR) {
+        chip8->state = FATAL_ERROR;
+        chip8->error_code = ERR_STACK_UNDERFLOW;
+      }
+      return OP_STACK_UNDERFLOW;
+
+    case OP_STACK_OVERFLOW:
+      if (chip8->state != FATAL_ERROR) {
+        chip8->state = FATAL_ERROR;
+        chip8->error_code = ERR_STACK_OVERFLOW;
+      }
+      return OP_STACK_OVERFLOW;
+
     case OP_SUCCESS:
       return OP_SUCCESS;
+
     default:
       return d_result;
   }
