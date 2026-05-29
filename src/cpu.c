@@ -3,6 +3,10 @@
 #include <stdint.h>
 #include <string.h>
 
+
+decode_result decode_DXYN(Chip8* chip8, uint16_t op);
+decode_result decode_8XYN(Chip8* chip8, uint16_t op);
+
 uint16_t fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
     if (chip8->state != FATAL_ERROR) {
@@ -66,7 +70,7 @@ decode_result decode(Chip8* chip8, uint16_t op) {
 
     case 0x4:
       if (chip8->cpu.v[OPCODE_X(op)] != OPCODE_NN(op)) chip8->cpu.pc += 2;
-        d_result = OP_SUCCESS;
+      d_result = OP_SUCCESS;
       break;
 
     case 0x5:
@@ -80,6 +84,20 @@ decode_result decode(Chip8* chip8, uint16_t op) {
       d_result = OP_SUCCESS;
       break;
 
+    case 0x6:
+      chip8->cpu.v[OPCODE_X(op)] = OPCODE_NN(op);
+      d_result = OP_SUCCESS;
+      break;
+
+    case 0x7:
+      chip8->cpu.v[OPCODE_X(op)] += OPCODE_NN(op);
+      d_result = OP_SUCCESS;
+      break;
+
+    case 0x8:
+      d_result = decode_8XYN(chip8, op);
+      break;
+
     case 0x9:
       if (OPCODE_N(op) != 0) {
         d_result = OP_UNKNOWN;
@@ -88,16 +106,6 @@ decode_result decode(Chip8* chip8, uint16_t op) {
       if (chip8->cpu.v[OPCODE_X(op)] != chip8->cpu.v[OPCODE_Y(op)]) {
         chip8->cpu.pc += 2;
       }
-      d_result = OP_SUCCESS;
-      break;
-
-    case 0x6:
-      chip8->cpu.v[OPCODE_X(op)] = OPCODE_NN(op);
-      d_result = OP_SUCCESS;
-      break;
-
-    case 0x7:
-      chip8->cpu.v[OPCODE_X(op)] += OPCODE_NN(op);
       d_result = OP_SUCCESS;
       break;
 
@@ -182,4 +190,84 @@ decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
   }
   chip8->display.framebuffer_is_dirty = true;
   return OP_SUCCESS;
+}
+
+decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
+  switch (OPCODE_N(op)) {
+    case 0:
+      chip8->cpu.v[OPCODE_X(op)] = chip8->cpu.v[OPCODE_Y(op)];
+      return OP_SUCCESS;
+
+    case 1:
+      chip8->cpu.v[OPCODE_X(op)] |= chip8->cpu.v[OPCODE_Y(op)];
+      return OP_SUCCESS;
+
+    case 2:
+      chip8->cpu.v[OPCODE_X(op)] &= chip8->cpu.v[OPCODE_Y(op)];
+      return OP_SUCCESS;
+
+    case 3:
+      chip8->cpu.v[OPCODE_X(op)] ^= chip8->cpu.v[OPCODE_Y(op)];
+      return OP_SUCCESS;
+
+    case 4: {
+      uint8_t x = chip8->cpu.v[OPCODE_X(op)];
+      uint8_t y = chip8->cpu.v[OPCODE_Y(op)];
+      uint8_t x_plus_y = x + y;
+
+      chip8->cpu.v[OPCODE_X(op)] += chip8->cpu.v[OPCODE_Y(op)];
+      if (x_plus_y < x) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 1;
+      } else {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
+      return OP_SUCCESS;
+    }
+
+    case 5: {
+      uint8_t x = chip8->cpu.v[OPCODE_X(op)];
+      uint8_t y = chip8->cpu.v[OPCODE_Y(op)];
+
+      chip8->cpu.v[OPCODE_X(op)] -= chip8->cpu.v[OPCODE_Y(op)];
+      if (x >= y) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 1;
+      } else {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
+      return OP_SUCCESS;
+    }
+
+    case 6:
+      if ((chip8->cpu.v[OPCODE_X(op)] & 0x1) == 0x1) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 1;
+      } else {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
+      chip8->cpu.v[OPCODE_X(op)] >>= 1;
+      return OP_SUCCESS;
+
+    case 7: {
+      uint8_t x = chip8->cpu.v[OPCODE_X(op)];
+      uint8_t y = chip8->cpu.v[OPCODE_Y(op)];
+
+      chip8->cpu.v[OPCODE_X(op)] = y - x;
+      if (y >= x) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 1;
+      } else {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
+      return OP_SUCCESS;
+    }
+
+    case 0xE:
+      if ((chip8->cpu.v[OPCODE_X(op)] & 0x80) == 0x80) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 1;
+      } else {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
+      chip8->cpu.v[OPCODE_X(op)] <<= 1;
+      return OP_SUCCESS;
+
+  }
+  return OP_UNKNOWN;
 }

@@ -110,6 +110,148 @@ void op_7XNN_test(void) {
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
 }
 
+void op_8XY0_test(void) {
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xC0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8120));
+
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[2]);
+}
+
+void op_8XY1_test(void) {
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xC0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8121));
+
+  TEST_ASSERT_EQUAL_INT(0xC0 | 0xAA, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[2]);
+}
+
+void op_8XY2_test(void) {
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xC0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8122));
+
+  TEST_ASSERT_EQUAL_INT(0xC0 & 0xAA, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[2]);
+}
+
+void op_8XY3_test(void) {
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xC0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8123));
+
+  TEST_ASSERT_EQUAL_INT(0xC0 ^ 0xAA, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[2]);
+}
+
+void op_8XY4_test(void) {
+  chip8.cpu.v[1] = 0x0F;
+  chip8.cpu.v[2] = 0xF0;
+  chip8.cpu.v[15] = 1;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8124));
+
+  TEST_ASSERT_EQUAL_INT(0xFF, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xF0, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.v[15]);
+
+  chip8.cpu.v[1] = 0xFF;
+  chip8.cpu.v[2] = 0x1;
+  chip8.cpu.v[15] = 0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8124));
+
+  TEST_ASSERT_EQUAL_INT(0x0, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0x1, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
+}
+
+void op_8XY5_test(void) {
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xC0;
+  chip8.cpu.v[15] = 1;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8125));
+
+  TEST_ASSERT_EQUAL_INT((uint8_t)(0xAA - 0xC0), chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.v[15]);
+
+  chip8.cpu.v[1] = 0xC0;
+  chip8.cpu.v[2] = 0xAA;
+  chip8.cpu.v[15] = 0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8125));
+
+  TEST_ASSERT_EQUAL_INT((uint8_t)(0xC0 - 0xAA), chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xAA, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
+}
+
+void op_8XY6_test(void) {
+  chip8.cpu.v[1] = 0x03;
+  chip8.cpu.v[15] = 0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8126));
+
+  TEST_ASSERT_EQUAL_INT(0x03 >> 1, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
+
+  chip8.cpu.v[1] = 0x04;
+  chip8.cpu.v[15] = 1;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8126));
+
+  TEST_ASSERT_EQUAL_INT(0x04 >> 1, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.v[15]);
+}
+
+void op_8XY7_test(void) {
+  chip8.cpu.v[1] = 0xAA;
+  chip8.cpu.v[2] = 0xC0;
+  chip8.cpu.v[15] = 0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8127));
+
+  TEST_ASSERT_EQUAL_INT((uint8_t)(0xC0 - 0xAA), chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xC0, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
+
+  chip8.cpu.v[1] = 0xC0;
+  chip8.cpu.v[2] = 0xAA;
+  chip8.cpu.v[15] = 1;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x8127));
+
+  TEST_ASSERT_EQUAL_INT((uint8_t)(0xAA - 0xC0), chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0xAA, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.v[15]);
+}
+
+void op_8XYE_test(void) {
+  chip8.cpu.v[1] = 0x03;
+  chip8.cpu.v[15] = 1;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x812E));
+
+  TEST_ASSERT_EQUAL_INT((uint8_t)(0x03 << 1), chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.v[15]);
+
+  chip8.cpu.v[1] = 0x83;
+  chip8.cpu.v[15] = 0;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0x812E));
+
+  TEST_ASSERT_EQUAL_INT((uint8_t)(0x83 << 1), chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
+}
+
 void op_ANNN_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xAABC));
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.i);
@@ -503,6 +645,17 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_2NNN_test);
   RUN_TEST(op_6XNN_test);
   RUN_TEST(op_7XNN_test);
+
+  RUN_TEST(op_8XY0_test);
+  RUN_TEST(op_8XY1_test);
+  RUN_TEST(op_8XY2_test);
+  RUN_TEST(op_8XY3_test);
+  RUN_TEST(op_8XY4_test);
+  RUN_TEST(op_8XY5_test);
+  RUN_TEST(op_8XY6_test);
+  RUN_TEST(op_8XY7_test);
+  RUN_TEST(op_8XYE_test);
+
   RUN_TEST(op_ANNN_test);
 
   RUN_TEST(op_DXYN_draw_test);
