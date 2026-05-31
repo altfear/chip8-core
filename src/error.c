@@ -1,0 +1,39 @@
+#include "chip8/error.h"
+#include "chip8/chip8.h"
+#include "chip8/types.h"
+
+Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
+
+  if (chip8 == NULL) {
+    return ERR_CHIP8_DOES_NOT_EXIST;
+  }
+
+  if (chip8->state == FATAL_ERROR) {
+    return chip8->error_code;
+  }
+
+  switch (d_result) {
+    case OP_SUCCESS:
+      return ERR_NONE;
+
+    case OP_UNKNOWN:
+      chip8->state = FATAL_ERROR;
+      chip8->error_code = ERR_UNKNOWN_OPCODE;
+      return ERR_UNKNOWN_OPCODE;
+
+    case OP_STACK_UNDERFLOW:
+      chip8->state = FATAL_ERROR;
+      chip8->error_code = ERR_STACK_UNDERFLOW;
+      return ERR_STACK_UNDERFLOW;
+
+    case OP_STACK_OVERFLOW:
+      chip8->state = FATAL_ERROR;
+      chip8->error_code = ERR_STACK_OVERFLOW;
+      return ERR_STACK_OVERFLOW;
+
+    default:
+      chip8->state = FATAL_ERROR;
+      chip8->error_code = ERR_UNKNOWN;
+      return ERR_UNKNOWN;
+  }
+}

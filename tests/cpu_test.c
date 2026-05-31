@@ -5,6 +5,7 @@
 
 #include "chip8/chip8.h"
 #include "chip8/cpu.h"
+#include "chip8/error.h"
 #include "chip8/memory.h"
 #include "chip8/types.h"
 #include "unity_internals.h"
@@ -407,9 +408,6 @@ void decode_handles_unknown_opcodes_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x8128));
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0xE1FF));
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0xF111));
-
-  TEST_ASSERT_EQUAL_INT(chip8.error_code, ERR_UNKNOWN_OPCODE);
-  TEST_ASSERT_EQUAL_INT(chip8.state, FATAL_ERROR);
 }
 
 
@@ -577,6 +575,43 @@ void chip8_get_current_error_message_test(void) {
   TEST_ASSERT_NULL(chip8_get_current_error_message(NULL));
 }
 
+void assert_decode_success_test(void) {
+  ASSERT_NO_CRASH(assert_decode_success(NULL, OP_SUCCESS));
+
+  chip8.state = FATAL_ERROR;
+  chip8.error_code = 99;
+  assert_decode_success(&chip8, OP_UNKNOWN);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(99, chip8.error_code);
+
+  chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_NONE, assert_decode_success(&chip8, OP_SUCCESS));
+  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
+
+  chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN_OPCODE, assert_decode_success(&chip8, OP_UNKNOWN));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN_OPCODE, chip8.error_code);
+
+  chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_STACK_UNDERFLOW, assert_decode_success(&chip8, OP_STACK_UNDERFLOW));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_STACK_UNDERFLOW, chip8.error_code);
+
+  chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, assert_decode_success(&chip8, OP_STACK_OVERFLOW));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, chip8.error_code);
+
+  chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, assert_decode_success(&chip8, 99));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
+
+  TEST_ASSERT_EQUAL_INT(7, ERR_LAST);
+}
+
 void chip8_should_tick_test(void) {
   chip8.state = RUNNING,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
@@ -691,6 +726,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_get_error_code_test);
   RUN_TEST(chip8_get_error_message_test);
   RUN_TEST(chip8_get_current_error_message_test);
+  RUN_TEST(assert_decode_success_test);
 
   RUN_TEST(chip8_should_tick_test);
   RUN_TEST(chip8_should_terminate_test);

@@ -17,6 +17,7 @@ add_library(chip8_lib STATIC
     src/memory.c
     src/cpu.c
     src/chip8.c
+    src/error.c
 )
 target_include_directories(chip8_lib PUBLIC include)
 target_link_libraries(chip8_lib PRIVATE ZLIB::ZLIB)

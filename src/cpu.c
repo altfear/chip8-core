@@ -119,33 +119,10 @@ decode_result decode(Chip8* chip8, uint16_t op) {
       break;
   }
 
-  switch (d_result) {
-    case OP_PROCESSING:
-      if (chip8->state != FATAL_ERROR) {
-        chip8->state = FATAL_ERROR;
-        chip8->error_code = ERR_UNKNOWN_OPCODE;
-      }
-      return OP_UNKNOWN;
-
-    case OP_STACK_UNDERFLOW:
-      if (chip8->state != FATAL_ERROR) {
-        chip8->state = FATAL_ERROR;
-        chip8->error_code = ERR_STACK_UNDERFLOW;
-      }
-      return OP_STACK_UNDERFLOW;
-
-    case OP_STACK_OVERFLOW:
-      if (chip8->state != FATAL_ERROR) {
-        chip8->state = FATAL_ERROR;
-        chip8->error_code = ERR_STACK_OVERFLOW;
-      }
-      return OP_STACK_OVERFLOW;
-
-    case OP_SUCCESS:
-      return OP_SUCCESS;
-
-    default:
-      return d_result;
+  if (d_result == OP_PROCESSING) {
+    return OP_UNKNOWN;
+  } else {
+    return d_result;
   }
 }
 

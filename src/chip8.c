@@ -7,6 +7,7 @@
 #include "chip8/memory.h"
 #include "chip8/cpu.h"
 #include "chip8/types.h"
+#include "chip8/error.h"
 
 
 
@@ -44,7 +45,7 @@ void chip8_tick(Chip8 *chip8) {
   }
 
   if (chip8->state == RUNNING) {
-    decode(chip8, op);
+    assert_decode_success(chip8, decode(chip8, op));
   }
 }
 

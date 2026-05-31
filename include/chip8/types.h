@@ -63,6 +63,7 @@ typedef enum {
   OP_STACK_UNDERFLOW,
   OP_STACK_OVERFLOW,
   OP_UNKNOWN,
+  OP_LAST,
 } decode_result;
 
 

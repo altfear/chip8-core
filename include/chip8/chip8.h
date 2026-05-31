@@ -16,6 +16,8 @@ typedef enum {
   ERR_STACK_UNDERFLOW,
   ERR_STACK_OVERFLOW,
   ERR_UNKNOWN_OPCODE,
+  ERR_UNKNOWN,
+  ERR_LAST,
 } Chip8Error;
 
 typedef enum {
