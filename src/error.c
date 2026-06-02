@@ -2,6 +2,31 @@
 #include "chip8/chip8.h"
 #include "chip8/types.h"
 
+
+void chip8_panic(Chip8 *chip8, Chip8Error error_code) {
+  if (chip8 == NULL) {
+    return;
+  }
+
+  if (chip8->state == FATAL_ERROR) {
+    return;
+  }
+
+  switch (error_code) {
+    case ERR_NONE:
+      return;
+    default:
+      if ((error_code < ERR_LAST) && (error_code >= ERR_CHIP8_DOES_NOT_EXIST)) {
+        chip8->state = FATAL_ERROR;
+        chip8->error_code = error_code;
+      } else {
+        chip8->state = FATAL_ERROR;
+        chip8->error_code = ERR_UNKNOWN;
+      }
+      return;
+  }
+}
+
 Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
 
   if (chip8 == NULL) {

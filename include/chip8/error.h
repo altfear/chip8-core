@@ -6,4 +6,6 @@
 
 Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result);
 
+void chip8_panic(Chip8 *chip8, Chip8Error error_code);
+
 #endif

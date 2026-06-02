@@ -616,6 +616,36 @@ void assert_decode_success_test(void) {
   TEST_ASSERT_EQUAL_INT(7, ERR_LAST);
 }
 
+void chip8_panic_test(void) {
+  ASSERT_NO_CRASH(chip8_panic(NULL, ERR_UNKNOWN));
+
+  chip8_panic(&chip8, ERR_NONE);
+  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+
+  chip8_init(&chip8);
+  chip8_panic(&chip8, 99);
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+
+  chip8_init(&chip8);
+  chip8_panic(&chip8, ERR_STACK_UNDERFLOW);
+  TEST_ASSERT_EQUAL_INT(ERR_STACK_UNDERFLOW, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+
+  chip8_init(&chip8);
+  chip8.error_code = ERR_STACK_OVERFLOW;
+  chip8.state = FATAL_ERROR;
+  chip8_panic(&chip8, ERR_STACK_UNDERFLOW);
+  TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+
+  chip8_init(&chip8);
+  chip8_panic(&chip8, -2);
+  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+}
+
 void chip8_should_tick_test(void) {
   ASSERT_NO_CRASH(chip8_should_tick(NULL));
 
@@ -735,6 +765,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_get_error_message_test);
   RUN_TEST(chip8_get_current_error_message_test);
   RUN_TEST(assert_decode_success_test);
+  RUN_TEST(chip8_panic_test);
 
   RUN_TEST(chip8_should_tick_test);
   RUN_TEST(chip8_should_terminate_test);
