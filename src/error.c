@@ -42,23 +42,27 @@ Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
       return ERR_NONE;
 
     case OP_UNKNOWN:
-      chip8->state = FATAL_ERROR;
-      chip8->error_code = ERR_UNKNOWN_OPCODE;
+      chip8_panic(chip8, ERR_UNKNOWN_OPCODE);
       return ERR_UNKNOWN_OPCODE;
 
     case OP_STACK_UNDERFLOW:
-      chip8->state = FATAL_ERROR;
-      chip8->error_code = ERR_STACK_UNDERFLOW;
+      chip8_panic(chip8, ERR_STACK_UNDERFLOW);
       return ERR_STACK_UNDERFLOW;
 
     case OP_STACK_OVERFLOW:
-      chip8->state = FATAL_ERROR;
-      chip8->error_code = ERR_STACK_OVERFLOW;
+      chip8_panic(chip8, ERR_STACK_OVERFLOW);
       return ERR_STACK_OVERFLOW;
 
+    case OP_DXYN_CLIPPED:
+      chip8_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
+      return ERR_DXYN_MEMORY_CORRUPTION;
+
+    case OP_DXYN_OUT_OF_BOUNDS:
+      chip8_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
+      return ERR_DXYN_MEMORY_CORRUPTION;
+
     default:
-      chip8->state = FATAL_ERROR;
-      chip8->error_code = ERR_UNKNOWN;
+      chip8_panic(chip8, ERR_UNKNOWN);
       return ERR_UNKNOWN;
   }
 }

@@ -338,15 +338,11 @@ void op_DXYN_prevents_memory_overread(void) {
 
   chip8.cpu.i = MEMORY_SIZE - 1;
   TEST_ASSERT_EQUAL_INT(OP_DXYN_CLIPPED, decode(&chip8, 0xD015));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_DXYN_MEMORY_CORRUPTION, chip8.error_code);
 
   chip8.cpu.i = MEMORY_SIZE;
   chip8.state = RUNNING;
   chip8.error_code = ERR_NONE;
   TEST_ASSERT_EQUAL_INT(OP_DXYN_OUT_OF_BOUNDS, decode(&chip8, 0xD015));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_DXYN_MEMORY_CORRUPTION, chip8.error_code);
 }
 
 void op_3XNN_test(void) {
@@ -474,9 +470,8 @@ void tick_respects_chip8_state_test(void) {
   chip8_tick(&chip8);
   TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
 
+  chip8_init(&chip8);
   chip8.cpu.i = MEMORY_SIZE;
-  chip8.state = RUNNING;
-  chip8.error_code = ERR_NONE;
   chip8.memory.ram[chip8.cpu.pc] = 0xD0;
   chip8.memory.ram[chip8.cpu.pc + 1] = 0x15;
   pc_copy = chip8.cpu.pc;

@@ -10,10 +10,7 @@ decode_result decode_8XYN(Chip8* chip8, uint16_t op);
 
 uint16_t fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
-    if (chip8->state != FATAL_ERROR) {
-      chip8->state = FATAL_ERROR;
-      chip8->error_code = ERR_PC_OUT_OF_BOUNDS;
-    }
+    chip8_panic(chip8, ERR_PC_OUT_OF_BOUNDS);
     return 0;
   }
 
@@ -137,14 +134,10 @@ decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
   uint8_t n = OPCODE_N(op);
 
   if (start >= MEMORY_SIZE) {
-    chip8->state = FATAL_ERROR;
-    chip8->error_code = ERR_DXYN_MEMORY_CORRUPTION;
     return OP_DXYN_OUT_OF_BOUNDS;
   }
 
   if (start + n > MEMORY_SIZE) {
-    chip8->state = FATAL_ERROR;
-    chip8->error_code = ERR_DXYN_MEMORY_CORRUPTION;
     return OP_DXYN_CLIPPED;
   }
 
