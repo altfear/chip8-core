@@ -51,6 +51,9 @@ void chip8_tick(Chip8 *chip8) {
 
 
 const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return NULL;
+  }
 
   if (!chip8->display.framebuffer_is_dirty) {
     return &chip8->display.framebuffer;
@@ -74,6 +77,10 @@ const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
 }
 
 bool chip8_is_framebuffer_dirty(const Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return false;
+  }
+
   return chip8->display.framebuffer_is_dirty;
 }
 
@@ -83,14 +90,24 @@ void chip8_destroy(Chip8 *chip8) {
 }
 
 bool chip8_load_rom(Chip8 *chip8, const char *rom_path) {
+  if (chip8 == NULL || rom_path == NULL) {
+    return false;
+  }
+
   return load_rom(&chip8->memory, rom_path);
 }
 
 bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash) {
+  if (chip8 == NULL) {
+    return false;
+  }
   return verify_memory_crc32(&chip8->memory, crc32_hash);
 }
 
 uint32_t chip8_get_rom_crc32(const Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return 0;
+  }
   return get_rom_crc32(&chip8->memory);
 }
 
@@ -138,6 +155,10 @@ const char* chip8_get_current_error_message(const Chip8 *chip8) {
 }
 
 bool chip8_should_tick(const Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return false;
+  }
+
   switch (chip8->state) {
     case RUNNING:
     case WAITING_FOR_INPUT:
@@ -151,6 +172,10 @@ bool chip8_should_tick(const Chip8 *chip8) {
 }
 
 bool chip8_should_terminate(const Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return true;
+  }
+
   switch (chip8->state) {
     case RUNNING:
     case PAUSED:

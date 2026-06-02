@@ -489,6 +489,8 @@ void tick_respects_chip8_state_test(void) {
 }
 
 void chip8_update_framebuffer_test(void) {
+  ASSERT_NO_CRASH(chip8_update_framebuffer(NULL));
+
   chip8.display.vram[0]  = 0x8000000100000001;
   chip8.display.vram[15] = 0x8000000100000001;
   chip8.display.vram[31] = 0x8000000100000001;
@@ -530,6 +532,8 @@ void chip8_update_framebuffer_respects_is_dirty_flag_test(void) {
 }
 
 void chip8_is_framebuffer_dirty_test(void) {
+  ASSERT_NO_CRASH(chip8_is_framebuffer_dirty(NULL));
+
   TEST_ASSERT_EQUAL_INT(0, chip8_is_framebuffer_dirty(&chip8));
 
   chip8.display.framebuffer_is_dirty = 1;
@@ -613,6 +617,8 @@ void assert_decode_success_test(void) {
 }
 
 void chip8_should_tick_test(void) {
+  ASSERT_NO_CRASH(chip8_should_tick(NULL));
+
   chip8.state = RUNNING,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
 
@@ -633,6 +639,8 @@ void chip8_should_tick_test(void) {
 }
 
 void chip8_should_terminate_test(void) {
+  ASSERT_NO_CRASH(chip8_should_terminate(NULL));
+
   chip8.state = RUNNING,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
