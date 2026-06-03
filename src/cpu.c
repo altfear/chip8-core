@@ -7,6 +7,7 @@
 
 decode_result decode_DXYN(Chip8* chip8, uint16_t op);
 decode_result decode_8XYN(Chip8* chip8, uint16_t op);
+decode_result decode_FXNN(Chip8* chip8, uint16_t op);
 
 uint16_t fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
@@ -114,6 +115,10 @@ decode_result decode(Chip8* chip8, uint16_t op) {
 
     case 0xD:
       d_result = decode_DXYN(chip8, op);
+      break;
+
+    case 0xF:
+      d_result = decode_FXNN(chip8, op);
       break;
   }
 
@@ -240,5 +245,39 @@ decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
       return OP_SUCCESS;
 
   }
+  return OP_UNKNOWN;
+}
+
+decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
+  switch (OPCODE_NN(op)) {
+    case 0x55: {
+      int X = OPCODE_X(op);
+      int i_start = chip8->cpu.i;
+      if (i_start + X < MEMORY_SIZE) {
+        for (int i = 0; i <= X; i++) {
+          chip8->memory.ram[i_start + i] = chip8->cpu.v[i];
+        }
+        chip8->cpu.i = i_start + X + 1;
+        return OP_SUCCESS;
+      } else {
+        return OP_I_OUT_OF_BOUNDS;
+      }
+    }
+
+    case 0x65: {
+      int X = OPCODE_X(op);
+      int i_start = chip8->cpu.i;
+      if (i_start + X < MEMORY_SIZE) {
+        for (int i = 0; i <= X; i++) {
+          chip8->cpu.v[i] = chip8->memory.ram[i_start + i];
+        }
+        chip8->cpu.i = i_start + X + 1;
+        return OP_SUCCESS;
+      } else {
+        return OP_I_OUT_OF_BOUNDS;
+      }
+    }
+  }
+
   return OP_UNKNOWN;
 }

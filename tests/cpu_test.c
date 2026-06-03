@@ -398,6 +398,49 @@ void op_9XY0_test(void) {
   TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
 }
 
+void op_FX55_test(void) {
+  chip8.cpu.v[0] = 0x50;
+  chip8.cpu.v[1] = 0x60;
+  chip8.cpu.v[2] = 0x70;
+  chip8.cpu.v[3] = 0x80;
+  chip8.cpu.i = 0x300;
+  int i_copy = chip8.cpu.i;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF355));
+
+  TEST_ASSERT_EQUAL_INT(0x50, chip8.memory.ram[i_copy]);
+  TEST_ASSERT_EQUAL_INT(0x60, chip8.memory.ram[i_copy + 1]);
+  TEST_ASSERT_EQUAL_INT(0x70, chip8.memory.ram[i_copy + 2]);
+  TEST_ASSERT_EQUAL_INT(0x80, chip8.memory.ram[i_copy + 3]);
+  TEST_ASSERT_EQUAL_INT(i_copy + 4, chip8.cpu.i);
+
+  chip8_init(&chip8);
+  chip8.cpu.i = MEMORY_SIZE - 5;
+  TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, decode(&chip8, 0xFF55));
+}
+
+void op_FX65_test(void) {
+  chip8.cpu.i = 0x300;
+  int i_copy = chip8.cpu.i;
+
+  chip8.memory.ram[i_copy] = 0x50;
+  chip8.memory.ram[i_copy + 1] = 0x60;
+  chip8.memory.ram[i_copy + 2] = 0x70;
+  chip8.memory.ram[i_copy + 3] = 0x80;
+
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF365));
+
+  TEST_ASSERT_EQUAL_INT(0x50, chip8.cpu.v[0]);
+  TEST_ASSERT_EQUAL_INT(0x60, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(0x70, chip8.cpu.v[2]);
+  TEST_ASSERT_EQUAL_INT(0x80, chip8.cpu.v[3]);
+  TEST_ASSERT_EQUAL_INT(i_copy + 4, chip8.cpu.i);
+
+  chip8_init(&chip8);
+  chip8.cpu.i = MEMORY_SIZE - 5;
+  TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, decode(&chip8, 0xFF65));
+}
+
 void decode_handles_unknown_opcodes_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x5123));
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0x912F));
@@ -405,7 +448,6 @@ void decode_handles_unknown_opcodes_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0xE1FF));
   TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, decode(&chip8, 0xF111));
 }
-
 
 void fetch_test(void) {
   uint16_t pc_init = chip8.cpu.pc;
@@ -604,11 +646,16 @@ void assert_decode_success_test(void) {
   TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, chip8.error_code);
 
   chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, assert_decode_success(&chip8, OP_I_OUT_OF_BOUNDS));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, chip8.error_code);
+
+  chip8_init(&chip8);
   TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, assert_decode_success(&chip8, 99));
   TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
   TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
 
-  TEST_ASSERT_EQUAL_INT(7, ERR_LAST);
+  TEST_ASSERT_EQUAL_INT(8, ERR_LAST);
 }
 
 void chip8_panic_test(void) {
@@ -736,6 +783,9 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_4XNN_test);
   RUN_TEST(op_5XY0_test);
   RUN_TEST(op_9XY0_test);
+
+  RUN_TEST(op_FX55_test);
+  RUN_TEST(op_FX65_test);
 
   RUN_TEST(decode_handles_unknown_opcodes_test);
 

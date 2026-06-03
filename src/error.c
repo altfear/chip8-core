@@ -61,6 +61,10 @@ Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
       chip8_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
       return ERR_DXYN_MEMORY_CORRUPTION;
 
+    case OP_I_OUT_OF_BOUNDS:
+      chip8_panic(chip8, ERR_I_OUT_OF_BOUNDS);
+      return ERR_I_OUT_OF_BOUNDS;
+
     default:
       chip8_panic(chip8, ERR_UNKNOWN);
       return ERR_UNKNOWN;
