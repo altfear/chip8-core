@@ -398,6 +398,37 @@ void op_9XY0_test(void) {
   TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
 }
 
+void op_FX1E_test(void) {
+  chip8.cpu.v[15] = 1;
+  chip8.cpu.v[5] = 0xAA;
+  chip8.cpu.i = 0x300;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF51E));
+  TEST_ASSERT_EQUAL_INT(0x3AA, chip8.cpu.i);
+  TEST_ASSERT_EQUAL_INT(0xAA, chip8.cpu.v[5]);
+  TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
+
+  chip8_init(&chip8);
+
+  chip8.cpu.v[15] = 0;
+  chip8.cpu.v[5] = 0x1;
+  chip8.cpu.i = 0xFFF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF51E));
+  TEST_ASSERT_EQUAL_INT(0x0, chip8.cpu.i);
+  TEST_ASSERT_EQUAL_INT(0x0, chip8.cpu.v[15]);
+}
+
+void op_FX33_test(void) {
+  chip8.cpu.v[5] = 137;
+  chip8.cpu.i = 1000;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF533));
+  TEST_ASSERT_EQUAL_INT(chip8.memory.ram[1000], 1);
+  TEST_ASSERT_EQUAL_INT(chip8.memory.ram[1001], 3);
+  TEST_ASSERT_EQUAL_INT(chip8.memory.ram[1002], 7);
+
+  chip8.cpu.i = 4094;
+  TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, decode(&chip8, 0xF533));
+}
+
 void op_FX55_test(void) {
   chip8.cpu.v[0] = 0x50;
   chip8.cpu.v[1] = 0x60;
@@ -784,6 +815,8 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_5XY0_test);
   RUN_TEST(op_9XY0_test);
 
+  RUN_TEST(op_FX1E_test);
+  RUN_TEST(op_FX33_test);
   RUN_TEST(op_FX55_test);
   RUN_TEST(op_FX65_test);
 

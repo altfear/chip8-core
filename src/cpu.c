@@ -250,6 +250,23 @@ decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
 
 decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
   switch (OPCODE_NN(op)) {
+    case 0x1E:
+      chip8->cpu.i += chip8->cpu.v[OPCODE_X(op)];
+      chip8->cpu.i &= 0xFFF;
+      return OP_SUCCESS;
+
+    case 0x33: {
+      if (chip8->cpu.i < MEMORY_SIZE - 2) {
+        int Vx = chip8->cpu.v[OPCODE_X(op)];
+        chip8->memory.ram[chip8->cpu.i + 2] = Vx % 10;
+        chip8->memory.ram[chip8->cpu.i + 1] = (Vx / 10) % 10;
+        chip8->memory.ram[chip8->cpu.i] = Vx / 100;
+        return OP_SUCCESS;
+      } else {
+        return OP_I_OUT_OF_BOUNDS;
+      }
+    }
+
     case 0x55: {
       int X = OPCODE_X(op);
       int i_start = chip8->cpu.i;
