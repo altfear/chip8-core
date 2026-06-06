@@ -781,6 +781,24 @@ void ibm_logo_test(void) {
   TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(framebuffer_t));
 }
 
+void corax_plus_test() {
+  chip8_load_rom(&chip8, "./tests/roms/3-corax+.ch8");
+
+  for (int tick = 0; tick < 306; tick++) {
+    chip8_tick(&chip8);
+  }
+
+  const framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+
+  uint8_t fb_test_dump[2048];
+  FILE* f = fopen("./tests/dumps/fb_corax+.dump", "rb");
+  TEST_ASSERT_NOT_NULL(f);
+  fread(fb_test_dump, 1, 2048, f);
+  fclose(f);
+
+  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(framebuffer_t));
+}
+
 
 int main(int argc, char *argv[]) {
   UNITY_BEGIN();
@@ -849,6 +867,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_should_terminate_test);
 
   RUN_TEST(ibm_logo_test);
+  RUN_TEST(corax_plus_test);
 
   return UNITY_END();
 }
