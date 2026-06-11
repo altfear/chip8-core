@@ -111,6 +111,13 @@ uint32_t chip8_get_rom_crc32(const Chip8 *chip8) {
   return get_rom_crc32(&chip8->memory);
 }
 
+void chip8_timers_tick(Chip8 *chip8) {
+  if (chip8 == NULL) {
+    return;
+  }
+  decrease_timers(chip8);
+}
+
 Chip8State chip8_get_status(const Chip8 *chip8) {
   if (chip8 == NULL) {
     return DOES_NOT_EXIST;

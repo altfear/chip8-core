@@ -398,6 +398,27 @@ void op_9XY0_test(void) {
   TEST_ASSERT_EQUAL_UINT16(602, chip8.cpu.pc);
 }
 
+void op_FX07_test(void) {
+  chip8.cpu.delay_timer = 200;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF107));
+  TEST_ASSERT_EQUAL_INT(200, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(200, chip8.cpu.delay_timer);
+}
+
+void op_FX15_test(void) {
+  chip8.cpu.v[1] = 200;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF115));
+  TEST_ASSERT_EQUAL_INT(200, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(200, chip8.cpu.delay_timer);
+}
+
+void op_FX18_test(void) {
+  chip8.cpu.v[1] = 200;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF118));
+  TEST_ASSERT_EQUAL_INT(200, chip8.cpu.v[1]);
+  TEST_ASSERT_EQUAL_INT(200, chip8.cpu.sound_timer);
+}
+
 void op_FX1E_test(void) {
   chip8.cpu.v[15] = 1;
   chip8.cpu.v[5] = 0xAA;
@@ -470,6 +491,22 @@ void op_FX65_test(void) {
   chip8_init(&chip8);
   chip8.cpu.i = MEMORY_SIZE - 5;
   TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, decode(&chip8, 0xFF65));
+}
+
+void decrease_timers_test(void) {
+  ASSERT_NO_CRASH(decrease_timers(&chip8));
+
+  chip8.cpu.sound_timer = 200;
+  chip8.cpu.delay_timer = 100;
+  decrease_timers(&chip8);
+  TEST_ASSERT_EQUAL_INT(199, chip8.cpu.sound_timer);
+  TEST_ASSERT_EQUAL_INT(99, chip8.cpu.delay_timer);
+
+  chip8_init(&chip8);
+
+  decrease_timers(&chip8);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.sound_timer);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.delay_timer);
 }
 
 void decode_handles_unknown_opcodes_test(void) {
@@ -851,10 +888,15 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_5XY0_test);
   RUN_TEST(op_9XY0_test);
 
+  RUN_TEST(op_FX07_test);
+  RUN_TEST(op_FX15_test);
+  RUN_TEST(op_FX18_test);
   RUN_TEST(op_FX1E_test);
   RUN_TEST(op_FX33_test);
   RUN_TEST(op_FX55_test);
   RUN_TEST(op_FX65_test);
+
+  RUN_TEST(decrease_timers_test);
 
   RUN_TEST(decode_handles_unknown_opcodes_test);
 

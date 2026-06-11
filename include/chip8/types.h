@@ -23,8 +23,8 @@ typedef struct {
   uint16_t i;
   uint16_t stack[STACK_SIZE];
   uint8_t sp;
-  uint8_t dtimer;
-  uint8_t stimer;
+  uint8_t delay_timer;
+  uint8_t sound_timer;
   uint8_t v[NUM_VAR_REG];
 } Chip8CPU;
 

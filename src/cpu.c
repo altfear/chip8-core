@@ -253,6 +253,18 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
       chip8->cpu.i &= 0xFFF;
       return OP_SUCCESS;
 
+    case 0x07:
+      chip8->cpu.v[OPCODE_X(op)] = chip8->cpu.delay_timer;
+      return OP_SUCCESS;
+
+    case 0x15:
+      chip8->cpu.delay_timer = chip8->cpu.v[OPCODE_X(op)];
+      return OP_SUCCESS;
+
+    case 0x18:
+      chip8->cpu.sound_timer = chip8->cpu.v[OPCODE_X(op)];
+      return OP_SUCCESS;
+
     case 0x33: {
       if (chip8->cpu.i < MEMORY_SIZE - 2) {
         int Vx = chip8->cpu.v[OPCODE_X(op)];
@@ -295,4 +307,15 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
   }
 
   return OP_UNKNOWN;
+}
+
+void decrease_timers(Chip8* chip8) {
+  if (chip8 != NULL) {
+    if (chip8->cpu.delay_timer > 0) {
+      chip8->cpu.delay_timer--;
+    }
+    if (chip8->cpu.sound_timer > 0) {
+      chip8->cpu.sound_timer--;
+    }
+  }
 }
