@@ -56,7 +56,7 @@ void chip8_timers_tick(Chip8 *chip8);
 
 bool chip8_is_beep(const Chip8 *chip8);
 
-void chip8_send_keyboard(Chip8 *chip8, uint16_t keyboard);
+void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]);
 
 size_t chip8_get_size(const Chip8 *chip8);
 

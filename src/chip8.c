@@ -118,6 +118,19 @@ void chip8_timers_tick(Chip8 *chip8) {
   decrease_timers(chip8);
 }
 
+void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]) {
+  if (chip8 == NULL) {
+    return;
+  }
+
+  chip8->keyboard.keys = 0;
+  for (int i = 0; i < KEYBOARD_SIZE; i++) {
+    if (keyboard[i]) {
+      chip8->keyboard.keys |= 1 << i;
+    }
+  }
+}
+
 Chip8State chip8_get_status(const Chip8 *chip8) {
   if (chip8 == NULL) {
     return DOES_NOT_EXIST;

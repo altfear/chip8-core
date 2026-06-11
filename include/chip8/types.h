@@ -10,6 +10,7 @@
 #define STACK_SIZE 16
 #define NUM_VAR_REG 16
 #define OPCODE_SIZE 2
+#define KEYBOARD_SIZE 16
 
 #define MEMORY_SIZE 4096
 #define ROM_START_ADDR 0x200
@@ -63,6 +64,7 @@ typedef enum {
   OP_I_OUT_OF_BOUNDS,
   OP_STACK_UNDERFLOW,
   OP_STACK_OVERFLOW,
+  OP_WAIT_FOR_KEY,
   OP_UNKNOWN,
   OP_LAST,
 } decode_result;

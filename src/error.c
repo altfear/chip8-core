@@ -41,6 +41,10 @@ Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
     case OP_SUCCESS:
       return ERR_NONE;
 
+    case OP_WAIT_FOR_KEY:
+      chip8->state = WAITING_FOR_INPUT;
+      return ERR_NONE;
+
     case OP_UNKNOWN:
       chip8_panic(chip8, ERR_UNKNOWN_OPCODE);
       return ERR_UNKNOWN_OPCODE;

@@ -4,10 +4,10 @@
 #include <stdint.h>
 #include <string.h>
 
-
 decode_result decode_DXYN(Chip8* chip8, uint16_t op);
 decode_result decode_8XYN(Chip8* chip8, uint16_t op);
 decode_result decode_FXNN(Chip8* chip8, uint16_t op);
+decode_result decode_EXNN(Chip8* chip8, uint16_t op);
 
 uint16_t fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
@@ -115,6 +115,10 @@ decode_result decode(Chip8* chip8, uint16_t op) {
 
     case 0xD:
       d_result = decode_DXYN(chip8, op);
+      break;
+
+    case 0xE:
+      d_result = decode_EXNN(chip8, op);
       break;
 
     case 0xF:
@@ -248,13 +252,28 @@ decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
 
 decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
   switch (OPCODE_NN(op)) {
-    case 0x1E:
-      chip8->cpu.i += chip8->cpu.v[OPCODE_X(op)];
-      chip8->cpu.i &= 0xFFF;
-      return OP_SUCCESS;
 
     case 0x07:
       chip8->cpu.v[OPCODE_X(op)] = chip8->cpu.delay_timer;
+      return OP_SUCCESS;
+
+    case 0x0A:
+      if (chip8->keyboard.keys == 0) {
+        chip8->keyboard.target_reg = OPCODE_X(op);
+        return OP_WAIT_FOR_KEY;
+      } else {
+        for (int i = 0; i < KEYBOARD_SIZE; i++) {
+          if ((chip8->keyboard.keys >> i) & 1) {
+            chip8->cpu.v[OPCODE_X(op)] = i;
+            return OP_SUCCESS;
+          }
+        }
+      }
+      return OP_FAIL;
+
+    case 0x1E:
+      chip8->cpu.i += chip8->cpu.v[OPCODE_X(op)];
+      chip8->cpu.i &= 0xFFF;
       return OP_SUCCESS;
 
     case 0x15:
@@ -304,6 +323,24 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
         return OP_I_OUT_OF_BOUNDS;
       }
     }
+  }
+
+  return OP_UNKNOWN;
+}
+
+decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
+  switch (OPCODE_NN(op)) {
+    case 0x9E:
+      if (chip8->keyboard.keys >> (chip8->cpu.v[OPCODE_X(op)] & 0x0F) & 1) {
+        chip8->cpu.pc += OPCODE_SIZE;
+      }
+      return OP_SUCCESS;
+
+    case 0xA1:
+      if (!(chip8->keyboard.keys >> (chip8->cpu.v[OPCODE_X(op)] & 0x0F) & 1)) {
+        chip8->cpu.pc += OPCODE_SIZE;
+      }
+      return OP_SUCCESS;
   }
 
   return OP_UNKNOWN;

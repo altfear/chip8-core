@@ -493,6 +493,115 @@ void op_FX65_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, decode(&chip8, 0xFF65));
 }
 
+void op_EX9E(void) {
+  chip8.keyboard.keys = 0x8000;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0xF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE59E));
+  TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0x1;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x0;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE59E));
+  TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0x80;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x7;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE59E));
+  TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0x20;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x7;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE59E));
+  TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0xFA80;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x7;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE59E));
+  TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0xFA80;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x57;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE59E));
+  TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
+}
+
+void op_EXA1(void) {
+  chip8.keyboard.keys = 0x8000;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0xF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE5A1));
+  TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0x1;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x0;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE5A1));
+  TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0x80;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x7;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE5A1));
+  TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0x20;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x7;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE5A1));
+  TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0xFA80;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x7;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE5A1));
+  TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0xFA80;
+  chip8.cpu.pc = 500;
+  chip8.cpu.v[5] = 0x57;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xE5A1));
+  TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
+}
+
+void op_FX0A(void) {
+  chip8.keyboard.keys = 0;
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(chip8.keyboard.target_reg, 0xA);
+
+  chip8_init(&chip8);
+
+  chip8.keyboard.keys = 0xCCCC;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(chip8.cpu.v[0xA], 0x2);
+}
+
 void decrease_timers_test(void) {
   ASSERT_NO_CRASH(decrease_timers(&chip8));
 
@@ -507,6 +616,15 @@ void decrease_timers_test(void) {
   decrease_timers(&chip8);
   TEST_ASSERT_EQUAL_INT(0, chip8.cpu.sound_timer);
   TEST_ASSERT_EQUAL_INT(0, chip8.cpu.delay_timer);
+}
+
+void chip8_send_keyboard_test(void) {
+  uint8_t keyboard[16] = {0};
+  keyboard[0] = 1;
+  keyboard[7] = 121;
+  keyboard[15] = 255;
+  chip8_send_keyboard(&chip8, keyboard);
+  TEST_ASSERT_EQUAL_HEX(0x8081, chip8.keyboard.keys);
 }
 
 void decode_handles_unknown_opcodes_test(void) {
@@ -896,7 +1014,13 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_FX55_test);
   RUN_TEST(op_FX65_test);
 
+  RUN_TEST(op_EX9E);
+  RUN_TEST(op_EXA1);
+  RUN_TEST(op_FX0A);
+
   RUN_TEST(decrease_timers_test);
+
+  RUN_TEST(chip8_send_keyboard_test);
 
   RUN_TEST(decode_handles_unknown_opcodes_test);
 
