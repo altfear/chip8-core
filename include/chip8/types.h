@@ -10,7 +10,9 @@
 #define STACK_SIZE 16
 #define NUM_VAR_REG 16
 #define OPCODE_SIZE 2
+
 #define KEYBOARD_SIZE 16
+#define NOT_A_KEY 16
 
 #define MEMORY_SIZE 4096
 #define ROM_START_ADDR 0x200
@@ -42,7 +44,7 @@ typedef struct {
 
 typedef struct {
   uint16_t keys;
-  uint16_t last_key;
+  uint8_t last_key;
   uint8_t target_reg;
 } Chip8Keyboard;
 

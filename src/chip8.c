@@ -1,6 +1,5 @@
 #include <stdint.h>
 #include <stdlib.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "chip8/chip8.h"
@@ -21,6 +20,7 @@ Chip8* chip8_init(Chip8 *chip8) {
   init_cpu(&chip8->cpu);
   chip8->state = RUNNING;
   chip8->error_code = ERR_NONE;
+  chip8->keyboard.last_key = NOT_A_KEY;
   return chip8;
 }
 

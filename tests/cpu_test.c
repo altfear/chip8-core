@@ -493,7 +493,7 @@ void op_FX65_test(void) {
   TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, decode(&chip8, 0xFF65));
 }
 
-void op_EX9E(void) {
+void op_EX9E_test(void) {
   chip8.keyboard.keys = 0x8000;
   chip8.cpu.pc = 500;
   chip8.cpu.v[5] = 0xF;
@@ -541,7 +541,7 @@ void op_EX9E(void) {
   TEST_ASSERT_EQUAL_INT(502, chip8.cpu.pc);
 }
 
-void op_EXA1(void) {
+void op_EXA1_test(void) {
   chip8.keyboard.keys = 0x8000;
   chip8.cpu.pc = 500;
   chip8.cpu.v[5] = 0xF;
@@ -589,17 +589,25 @@ void op_EXA1(void) {
   TEST_ASSERT_EQUAL_INT(500, chip8.cpu.pc);
 }
 
-void op_FX0A(void) {
+void op_FX0A_test(void) {
   chip8.keyboard.keys = 0;
   TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, decode(&chip8, 0xFA0A));
-  TEST_ASSERT_EQUAL_INT(chip8.keyboard.target_reg, 0xA);
+  TEST_ASSERT_EQUAL_HEX16(ROM_START_ADDR - OPCODE_SIZE, chip8.cpu.pc);
 
   chip8_init(&chip8);
 
   chip8.keyboard.keys = 0xCCCC;
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, decode(&chip8, 0xFA0A));
+  chip8.cpu.pc += OPCODE_SIZE;
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, decode(&chip8, 0xFA0A));
+  chip8.cpu.pc += OPCODE_SIZE;
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(2, chip8.keyboard.last_key);
+  TEST_ASSERT_EQUAL_HEX16(ROM_START_ADDR - OPCODE_SIZE, chip8.cpu.pc);
+  TEST_ASSERT_EQUAL_INT(0x0, chip8.cpu.v[0xA]);
+  chip8.keyboard.keys = 0x0;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xFA0A));
-  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
-  TEST_ASSERT_EQUAL_INT(chip8.cpu.v[0xA], 0x2);
+  TEST_ASSERT_EQUAL_INT(0x2, chip8.cpu.v[0xA]);
 }
 
 void decrease_timers_test(void) {
@@ -1014,9 +1022,9 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_FX55_test);
   RUN_TEST(op_FX65_test);
 
-  RUN_TEST(op_EX9E);
-  RUN_TEST(op_EXA1);
-  RUN_TEST(op_FX0A);
+  RUN_TEST(op_EX9E_test);
+  RUN_TEST(op_EXA1_test);
+  RUN_TEST(op_FX0A_test);
 
   RUN_TEST(decrease_timers_test);
 
