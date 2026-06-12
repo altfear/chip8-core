@@ -30,7 +30,17 @@ int main(int argc, char *argv[]) {
 
   SetTextureFilter(framebuffer_texture, TEXTURE_FILTER_POINT);
 
+  static const KeyboardKey chip8_keymap[16] = {
+    KEY_X, KEY_ONE, KEY_TWO, KEY_THREE, KEY_Q, KEY_W, KEY_E, KEY_A,
+    KEY_S, KEY_D, KEY_Z, KEY_C, KEY_FOUR, KEY_R, KEY_F, KEY_V};
+  uint8_t keys[16] = {0};
+
   while (!WindowShouldClose() && !chip8_should_terminate(chip8)) {
+    chip8_timers_tick(chip8);
+
+    for (int i = 0; i < 16; i++) keys[i] = IsKeyDown(chip8_keymap[i]) ? 1 : 0;
+    chip8_send_keyboard(chip8, keys);
+
     if (chip8_should_tick(chip8)) {
       for (int i = 0; i < TICKS_PER_FRAME; i++) chip8_tick(chip8);
 
