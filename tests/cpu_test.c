@@ -627,12 +627,14 @@ void decrease_timers_test(void) {
 }
 
 void chip8_send_keyboard_test(void) {
+  chip8.state = WAITING_FOR_INPUT;
   uint8_t keyboard[16] = {0};
   keyboard[0] = 1;
   keyboard[7] = 121;
   keyboard[15] = 255;
   chip8_send_keyboard(&chip8, keyboard);
   TEST_ASSERT_EQUAL_HEX(0x8081, chip8.keyboard.keys);
+  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
 }
 
 void decode_handles_unknown_opcodes_test(void) {
