@@ -22,6 +22,7 @@
 #define FRAMEBUFFER_SIZE (FRAMEBBUFFER_WIDTH * FRAMEBUFFER_HEIGHT)
 
 typedef struct {
+  uint32_t seed;
   uint16_t pc;
   uint16_t i;
   uint16_t stack[STACK_SIZE];

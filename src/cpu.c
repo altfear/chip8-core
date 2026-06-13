@@ -9,6 +9,7 @@ decode_result decode_DXYN(Chip8* chip8, uint16_t op);
 decode_result decode_8XYN(Chip8* chip8, uint16_t op);
 decode_result decode_FXNN(Chip8* chip8, uint16_t op);
 decode_result decode_EXNN(Chip8* chip8, uint16_t op);
+uint32_t xorshift32(uint32_t seed);
 
 uint16_t fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
@@ -114,6 +115,12 @@ decode_result decode(Chip8* chip8, uint16_t op) {
       d_result = OP_SUCCESS;
       break;
 
+    case 0xC:
+      chip8->cpu.seed = xorshift32(chip8->cpu.seed);
+      chip8->cpu.v[OPCODE_X(op)] = (uint8_t)chip8->cpu.seed & OPCODE_NN(op);
+      d_result = OP_SUCCESS;
+      break;
+
     case 0xD:
       d_result = decode_DXYN(chip8, op);
       break;
@@ -136,6 +143,7 @@ decode_result decode(Chip8* chip8, uint16_t op) {
 
 void init_cpu(Chip8CPU *cpu) {
   cpu->pc = ROM_START_ADDR;
+  cpu->seed = 0xDEADBEEFu;
 }
 
 decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
@@ -375,4 +383,11 @@ void decrease_timers(Chip8* chip8) {
       chip8->cpu.sound_timer--;
     }
   }
+}
+
+uint32_t xorshift32(uint32_t seed) {
+  seed ^= seed << 13;
+  seed ^= seed >> 17;
+  seed ^= seed << 5;
+  return seed;
 }

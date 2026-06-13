@@ -36,6 +36,13 @@ Chip8* chip8_create(void) {
   return chip8;
 }
 
+bool chip8_set_seed(Chip8 *chip8, uint32_t seed) {
+  if (chip8 == NULL) return false;
+  if (seed == 0) return false;
+  chip8->cpu.seed = seed;
+  return true;
+}
+
 void chip8_tick(Chip8 *chip8) {
   if (chip8 == NULL) return;
 

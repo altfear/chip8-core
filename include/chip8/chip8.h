@@ -38,6 +38,8 @@ Chip8* chip8_create(void);
 
 Chip8* chip8_init(Chip8 *chip8);
 
+bool chip8_set_seed(Chip8 *chip8, uint32_t seed);
+
 void chip8_tick(Chip8 *chip8);
 
 const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8);

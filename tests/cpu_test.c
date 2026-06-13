@@ -258,6 +258,12 @@ void op_ANNN_test(void) {
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.i);
 }
 
+void op_CXNN_test(void) {
+  chip8.cpu.seed = 0xDEADBEEFu;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xC5AA));
+  TEST_ASSERT_EQUAL_INT(162, chip8.cpu.v[5]);
+}
+
 void op_DXYN_draw_test(void) {
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.i = 0x50;
@@ -884,6 +890,13 @@ void chip8_panic_test(void) {
   TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
 }
 
+void chip8_set_seed_test(void) {
+  ASSERT_NO_CRASH(chip8_set_seed(NULL, 0x1));
+  TEST_ASSERT_EQUAL_INT(0, chip8_set_seed(&chip8, 0));
+  TEST_ASSERT_EQUAL_INT(1, chip8_set_seed(&chip8, 0xABABABAB));
+  TEST_ASSERT_EQUAL_INT(0xABABABAB, chip8.cpu.seed);
+}
+
 void chip8_should_tick_test(void) {
   ASSERT_NO_CRASH(chip8_should_tick(NULL));
 
@@ -1004,6 +1017,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_8XYE_test);
 
   RUN_TEST(op_ANNN_test);
+  RUN_TEST(op_CXNN_test);
 
   RUN_TEST(op_DXYN_draw_test);
   RUN_TEST(op_DXYN_erase_test);
@@ -1056,6 +1070,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_get_current_error_message_test);
   RUN_TEST(assert_decode_success_test);
   RUN_TEST(chip8_panic_test);
+  RUN_TEST(chip8_set_seed_test);
 
   RUN_TEST(chip8_should_tick_test);
   RUN_TEST(chip8_should_terminate_test);
