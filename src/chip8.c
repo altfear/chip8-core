@@ -135,13 +135,14 @@ void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]) {
     return;
   }
 
-  if (chip8->state == WAITING_FOR_INPUT) {
-    chip8->keyboard.keys = 0;
-    for (int i = 0; i < KEYBOARD_SIZE; i++) {
-      if (keyboard[i]) {
-        chip8->keyboard.keys |= 1 << i;
-      }
+  chip8->keyboard.keys = 0;
+  for (int i = 0; i < KEYBOARD_SIZE; i++) {
+    if (keyboard[i]) {
+      chip8->keyboard.keys |= 1 << i;
     }
+  }
+
+  if (chip8->state == WAITING_FOR_INPUT) {
     chip8->state = RUNNING;
   }
 }
