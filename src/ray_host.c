@@ -35,11 +35,16 @@ int main(int argc, char *argv[]) {
     KEY_S, KEY_D, KEY_Z, KEY_C, KEY_FOUR, KEY_R, KEY_F, KEY_V};
   uint8_t keys[16] = {0};
 
+  InitAudioDevice();
+  Sound beep_sound = LoadSound("assets/beep.wav");
+
   while (!WindowShouldClose() && !chip8_should_terminate(chip8)) {
     chip8_timers_tick(chip8);
 
     for (int i = 0; i < 16; i++) keys[i] = IsKeyDown(chip8_keymap[i]) ? 1 : 0;
     chip8_send_keyboard(chip8, keys);
+
+    if (!IsSoundPlaying(beep_sound) && chip8_is_beep(chip8)) PlaySound(beep_sound);
 
     if (chip8_should_tick(chip8)) {
       for (int i = 0; i < TICKS_PER_FRAME; i++) chip8_tick(chip8);
@@ -56,6 +61,7 @@ int main(int argc, char *argv[]) {
   }
 
   UnloadTexture(framebuffer_texture);
+  UnloadSound(beep_sound);
   CloseWindow();
 
   int exit_code = 0;
