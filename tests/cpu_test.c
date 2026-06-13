@@ -632,6 +632,13 @@ void decrease_timers_test(void) {
   TEST_ASSERT_EQUAL_INT(0, chip8.cpu.delay_timer);
 }
 
+void chip8_is_beep_test(void) {
+  ASSERT_NO_CRASH(chip8_is_beep(NULL));
+  TEST_ASSERT_EQUAL_INT(0, chip8_is_beep(&chip8));
+  chip8.cpu.sound_timer = 5;
+  TEST_ASSERT_EQUAL_INT(1, chip8_is_beep(&chip8));
+}
+
 void chip8_send_keyboard_test(void) {
   chip8.state = WAITING_FOR_INPUT;
   uint8_t keyboard[16] = {0};
@@ -1044,6 +1051,7 @@ int main(int argc, char *argv[]) {
 
   RUN_TEST(decrease_timers_test);
 
+  RUN_TEST(chip8_is_beep_test);
   RUN_TEST(chip8_send_keyboard_test);
 
   RUN_TEST(decode_handles_unknown_opcodes_test);

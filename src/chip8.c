@@ -125,6 +125,11 @@ void chip8_timers_tick(Chip8 *chip8) {
   decrease_timers(chip8);
 }
 
+bool chip8_is_beep(const Chip8 *chip8) {
+  if (chip8 == NULL) return false;
+  return chip8->cpu.sound_timer > 0;
+}
+
 void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]) {
   if (chip8 == NULL) {
     return;
