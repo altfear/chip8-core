@@ -444,6 +444,18 @@ void op_FX1E_test(void) {
   TEST_ASSERT_EQUAL_INT(0x0, chip8.cpu.v[15]);
 }
 
+void op_FX29_test(void) {
+  chip8.cpu.v[0] = 0xAB;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xF029));
+  TEST_ASSERT_EQUAL_INT(0x50 + 0xB * 5, chip8.cpu.i);
+
+  chip8_init(&chip8);
+
+  chip8.cpu.v[15] = 0xCF;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xFF29));
+  TEST_ASSERT_EQUAL_INT(0x50 + 0xF * 5, chip8.cpu.i);
+}
+
 void op_FX33_test(void) {
   chip8.cpu.v[5] = 137;
   chip8.cpu.i = 1000;
@@ -1041,6 +1053,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_FX15_test);
   RUN_TEST(op_FX18_test);
   RUN_TEST(op_FX1E_test);
+  RUN_TEST(op_FX29_test);
   RUN_TEST(op_FX33_test);
   RUN_TEST(op_FX55_test);
   RUN_TEST(op_FX65_test);

@@ -312,6 +312,10 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
       chip8->cpu.sound_timer = chip8->cpu.v[OPCODE_X(op)];
       return OP_SUCCESS;
 
+    case 0x29:
+      chip8->cpu.i = FONT_START_ADDR + (chip8->cpu.v[OPCODE_X(op)] & 0x0F) * FONT_GLYPH_HEIGHT;
+      return OP_SUCCESS;
+
     case 0x33: {
       if (chip8->cpu.i < MEMORY_SIZE - 2) {
         int Vx = chip8->cpu.v[OPCODE_X(op)];
