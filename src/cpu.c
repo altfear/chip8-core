@@ -115,6 +115,11 @@ decode_result decode(Chip8* chip8, uint16_t op) {
       d_result = OP_SUCCESS;
       break;
 
+    case 0xB:
+      chip8->cpu.pc = (chip8->cpu.v[0] + OPCODE_NNN(op)) & 0xFFF;
+      d_result = OP_SUCCESS;
+      break;
+
     case 0xC:
       chip8->cpu.seed = xorshift32(chip8->cpu.seed);
       chip8->cpu.v[OPCODE_X(op)] = (uint8_t)chip8->cpu.seed & OPCODE_NN(op);

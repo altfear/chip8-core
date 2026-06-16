@@ -258,6 +258,16 @@ void op_ANNN_test(void) {
   TEST_ASSERT_EQUAL_HEX16(0xABC, chip8.cpu.i);
 }
 
+void op_BNNN_test(void) {
+  chip8.cpu.v[0] = 0x30;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xB333));
+  TEST_ASSERT_EQUAL_INT(0x333 + 0x30, chip8.cpu.pc);
+
+  chip8.cpu.v[0] = 0x30;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xBFFF));
+  TEST_ASSERT_EQUAL_INT(0x2F, chip8.cpu.pc);
+}
+
 void op_CXNN_test(void) {
   chip8.cpu.seed = 0xDEADBEEFu;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, decode(&chip8, 0xC5AA));
@@ -1036,6 +1046,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_8XYE_test);
 
   RUN_TEST(op_ANNN_test);
+  RUN_TEST(op_BNNN_test);
   RUN_TEST(op_CXNN_test);
 
   RUN_TEST(op_DXYN_draw_test);
