@@ -116,7 +116,7 @@ decode_result decode(Chip8* chip8, uint16_t op) {
       break;
 
     case 0xB:
-      chip8->cpu.pc = (chip8->cpu.v[0] + OPCODE_NNN(op)) & 0xFFF;
+      chip8->cpu.pc = (chip8->cpu.v[0] + OPCODE_NNN(op)) & MASK_12BIT;
       d_result = OP_SUCCESS;
       break;
 
@@ -293,7 +293,7 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
           if (!((chip8->keyboard.keys >> chip8->keyboard.last_key) & 1)) {
             // Key has released
             chip8->cpu.v[OPCODE_X(op)] = chip8->keyboard.last_key;
-            chip8->keyboard.last_key = KEYBOARD_SIZE;
+            chip8->keyboard.last_key = NOT_A_KEY;
             return OP_SUCCESS;
           } else {
             // Key has not released
@@ -306,7 +306,7 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
 
     case 0x1E:
       chip8->cpu.i += chip8->cpu.v[OPCODE_X(op)];
-      chip8->cpu.i &= 0xFFF;
+      chip8->cpu.i &= MASK_12BIT;
       return OP_SUCCESS;
 
     case 0x15:
@@ -317,9 +317,11 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
       chip8->cpu.sound_timer = chip8->cpu.v[OPCODE_X(op)];
       return OP_SUCCESS;
 
-    case 0x29:
-      chip8->cpu.i = FONT_START_ADDR + (chip8->cpu.v[OPCODE_X(op)] & 0x0F) * FONT_GLYPH_HEIGHT;
+    case 0x29: {
+      uint8_t glyph_number = chip8->cpu.v[OPCODE_X(op)] & MASK_4BIT;
+      chip8->cpu.i = FONT_START_ADDR + glyph_number * FONT_GLYPH_HEIGHT;
       return OP_SUCCESS;
+    }
 
     case 0x33: {
       if (chip8->cpu.i < MEMORY_SIZE - 2) {
@@ -366,15 +368,19 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
 }
 
 decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
+
+  int key_number = chip8->cpu.v[OPCODE_X(op)] & MASK_4BIT;
+  int is_key_pressed = (chip8->keyboard.keys >> key_number) & 1;
+
   switch (OPCODE_NN(op)) {
     case 0x9E:
-      if (chip8->keyboard.keys >> (chip8->cpu.v[OPCODE_X(op)] & 0x0F) & 1) {
+      if (is_key_pressed) {
         chip8->cpu.pc += OPCODE_SIZE;
       }
       return OP_SUCCESS;
 
     case 0xA1:
-      if (!(chip8->keyboard.keys >> (chip8->cpu.v[OPCODE_X(op)] & 0x0F) & 1)) {
+      if (!is_key_pressed) {
         chip8->cpu.pc += OPCODE_SIZE;
       }
       return OP_SUCCESS;
