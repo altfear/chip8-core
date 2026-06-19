@@ -49,7 +49,7 @@ uint32_t get_rom_crc32(const Chip8Memory *memory) {
 }
 
 
-bool init_memory(Chip8Memory *memory) {
+bool c8i_init_memory(Chip8Memory *memory) {
 
   for (int i = 0; i < 80; i++) {
     memory->ram[FONT_START_ADDR + i] = font[i];

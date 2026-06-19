@@ -11,9 +11,9 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op);
 decode_result decode_EXNN(Chip8* chip8, uint16_t op);
 uint32_t xorshift32(uint32_t seed);
 
-uint16_t fetch(Chip8* chip8) {
+uint16_t c8i_fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
-    chip8_panic(chip8, ERR_PC_OUT_OF_BOUNDS);
+    c8i_panic(chip8, ERR_PC_OUT_OF_BOUNDS);
     return 0;
   }
 
@@ -24,7 +24,7 @@ uint16_t fetch(Chip8* chip8) {
   return (hbyte << 8) | lbyte;
 }
 
-decode_result decode(Chip8* chip8, uint16_t op) {
+decode_result c8i_decode(Chip8* chip8, uint16_t op) {
   decode_result d_result = OP_PROCESSING;
   switch (OPCODE_T(op)) {
     case 0x0:
@@ -146,7 +146,7 @@ decode_result decode(Chip8* chip8, uint16_t op) {
   }
 }
 
-void init_cpu(Chip8CPU *cpu) {
+void c8i_init_cpu(Chip8CPU *cpu) {
   cpu->pc = ROM_START_ADDR;
   cpu->seed = 0xDEADBEEFu;
 }

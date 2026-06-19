@@ -16,8 +16,8 @@ Chip8* chip8_init(Chip8 *chip8) {
   }
 
   memset(chip8, 0, sizeof(Chip8));
-  init_memory(&chip8->memory);
-  init_cpu(&chip8->cpu);
+  c8i_init_memory(&chip8->memory);
+  c8i_init_cpu(&chip8->cpu);
   chip8->state = RUNNING;
   chip8->error_code = ERR_NONE;
   chip8->keyboard.last_key = NOT_A_KEY;
@@ -48,11 +48,11 @@ void chip8_tick(Chip8 *chip8) {
 
   uint16_t op = 0;
   if (chip8->state == RUNNING) {
-    op = fetch(chip8);
+    op = c8i_fetch(chip8);
   }
 
   if (chip8->state == RUNNING) {
-    assert_decode_success(chip8, decode(chip8, op));
+    c8i_assert_decode_success(chip8, c8i_decode(chip8, op));
   }
 }
 

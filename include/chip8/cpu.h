@@ -11,11 +11,11 @@
 #define OPCODE_NNN(op) (op & 0x0FFF)
 
 
-uint16_t fetch(Chip8* chip8);
+uint16_t c8i_fetch(Chip8* chip8);
 
-decode_result decode(Chip8* chip8, uint16_t opcode);
+decode_result c8i_decode(Chip8* chip8, uint16_t opcode);
 
-void init_cpu(Chip8CPU *cpu);
+void c8i_init_cpu(Chip8CPU *cpu);
 
 void decrease_timers(Chip8* chip8);
 

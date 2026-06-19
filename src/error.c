@@ -3,7 +3,7 @@
 #include "chip8/types.h"
 
 
-void chip8_panic(Chip8 *chip8, Chip8Error error_code) {
+void c8i_panic(Chip8 *chip8, Chip8Error error_code) {
   if (chip8 == NULL) {
     return;
   }
@@ -27,7 +27,7 @@ void chip8_panic(Chip8 *chip8, Chip8Error error_code) {
   }
 }
 
-Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
+Chip8Error c8i_assert_decode_success(Chip8 *chip8, decode_result d_result) {
 
   if (chip8 == NULL) {
     return ERR_CHIP8_DOES_NOT_EXIST;
@@ -46,31 +46,31 @@ Chip8Error assert_decode_success(Chip8 *chip8, decode_result d_result) {
       return ERR_NONE;
 
     case OP_UNKNOWN:
-      chip8_panic(chip8, ERR_UNKNOWN_OPCODE);
+      c8i_panic(chip8, ERR_UNKNOWN_OPCODE);
       return ERR_UNKNOWN_OPCODE;
 
     case OP_STACK_UNDERFLOW:
-      chip8_panic(chip8, ERR_STACK_UNDERFLOW);
+      c8i_panic(chip8, ERR_STACK_UNDERFLOW);
       return ERR_STACK_UNDERFLOW;
 
     case OP_STACK_OVERFLOW:
-      chip8_panic(chip8, ERR_STACK_OVERFLOW);
+      c8i_panic(chip8, ERR_STACK_OVERFLOW);
       return ERR_STACK_OVERFLOW;
 
     case OP_DXYN_CLIPPED:
-      chip8_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
+      c8i_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
       return ERR_DXYN_MEMORY_CORRUPTION;
 
     case OP_DXYN_OUT_OF_BOUNDS:
-      chip8_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
+      c8i_panic(chip8, ERR_DXYN_MEMORY_CORRUPTION);
       return ERR_DXYN_MEMORY_CORRUPTION;
 
     case OP_I_OUT_OF_BOUNDS:
-      chip8_panic(chip8, ERR_I_OUT_OF_BOUNDS);
+      c8i_panic(chip8, ERR_I_OUT_OF_BOUNDS);
       return ERR_I_OUT_OF_BOUNDS;
 
     default:
-      chip8_panic(chip8, ERR_UNKNOWN);
+      c8i_panic(chip8, ERR_UNKNOWN);
       return ERR_UNKNOWN;
   }
 }
