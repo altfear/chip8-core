@@ -5,11 +5,11 @@
 #include <stdint.h>
 #include <string.h>
 
-decode_result decode_DXYN(Chip8* chip8, uint16_t op);
-decode_result decode_8XYN(Chip8* chip8, uint16_t op);
-decode_result decode_FXNN(Chip8* chip8, uint16_t op);
-decode_result decode_EXNN(Chip8* chip8, uint16_t op);
-uint32_t xorshift32(uint32_t seed);
+static decode_result decode_DXYN(Chip8* chip8, uint16_t op);
+static decode_result decode_8XYN(Chip8* chip8, uint16_t op);
+static decode_result decode_FXNN(Chip8* chip8, uint16_t op);
+static decode_result decode_EXNN(Chip8* chip8, uint16_t op);
+static uint32_t xorshift32(uint32_t seed);
 
 uint16_t c8i_fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
@@ -151,7 +151,7 @@ void c8i_init_cpu(Chip8CPU *cpu) {
   cpu->seed = 0xDEADBEEFu;
 }
 
-decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
+static decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
 
   size_t start = chip8->cpu.i;
   uint8_t n = OPCODE_N(op);
@@ -186,7 +186,7 @@ decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
   return OP_SUCCESS;
 }
 
-decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
+static decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
   switch (OPCODE_N(op)) {
     case 0:
       chip8->cpu.v[OPCODE_X(op)] = chip8->cpu.v[OPCODE_Y(op)];
@@ -264,7 +264,7 @@ decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
   return OP_UNKNOWN;
 }
 
-decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
+static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
   switch (OPCODE_NN(op)) {
 
     case 0x07:
@@ -367,7 +367,7 @@ decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
   return OP_UNKNOWN;
 }
 
-decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
+static decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
 
   int key_number = chip8->cpu.v[OPCODE_X(op)] & MASK_4BIT;
   int is_key_pressed = (chip8->keyboard.keys >> key_number) & 1;
@@ -400,7 +400,7 @@ void decrease_timers(Chip8* chip8) {
   }
 }
 
-uint32_t xorshift32(uint32_t seed) {
+static uint32_t xorshift32(uint32_t seed) {
   seed ^= seed << 13;
   seed ^= seed >> 17;
   seed ^= seed << 5;
