@@ -638,18 +638,18 @@ void op_FX0A_test(void) {
   TEST_ASSERT_EQUAL_INT(0x2, chip8.cpu.v[0xA]);
 }
 
-void decrease_timers_test(void) {
-  ASSERT_NO_CRASH(decrease_timers(&chip8));
+void chip8_decrease_timers_test(void) {
+  ASSERT_NO_CRASH(chip8_decrease_timers(&chip8));
 
   chip8.cpu.sound_timer = 200;
   chip8.cpu.delay_timer = 100;
-  decrease_timers(&chip8);
+  chip8_decrease_timers(&chip8);
   TEST_ASSERT_EQUAL_INT(199, chip8.cpu.sound_timer);
   TEST_ASSERT_EQUAL_INT(99, chip8.cpu.delay_timer);
 
   chip8_init(&chip8);
 
-  decrease_timers(&chip8);
+  chip8_decrease_timers(&chip8);
   TEST_ASSERT_EQUAL_INT(0, chip8.cpu.sound_timer);
   TEST_ASSERT_EQUAL_INT(0, chip8.cpu.delay_timer);
 }
@@ -697,7 +697,7 @@ void c8i_fetch_test(void) {
   TEST_ASSERT_EQUAL_UINT16(pc_init + 6, chip8.cpu.pc);
 }
 
-void fetch_prevents_memory_overread_test(void) {
+void c8i_fetch_prevents_memory_overread_test(void) {
   chip8.cpu.pc = MEMORY_SIZE - 2;
   c8i_fetch(&chip8);
   TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
@@ -709,7 +709,7 @@ void fetch_prevents_memory_overread_test(void) {
   TEST_ASSERT_EQUAL_INT(ERR_PC_OUT_OF_BOUNDS, chip8.error_code);
 }
 
-void fetch_preserves_existing_fatal_error_test(void) {
+void c8i_fetch_preserves_existing_fatal_error_test(void) {
   chip8.state = FATAL_ERROR;
   chip8.error_code = 99;
   chip8.cpu.pc = MEMORY_SIZE - 1;
@@ -718,11 +718,11 @@ void fetch_preserves_existing_fatal_error_test(void) {
   TEST_ASSERT_EQUAL_INT(99, chip8.error_code);
 }
 
-void tick_handles_NULL_correctly_test(void) {
+void chip8_tick_handles_NULL_correctly_test(void) {
   ASSERT_NO_CRASH(chip8_tick(NULL));
 }
 
-void tick_executes_fetch_and_decode_test(void) {
+void chip8_tick_executes_fetch_and_decode_test(void) {
   chip8.memory.ram[chip8.cpu.pc] = 0x61;
   chip8.memory.ram[chip8.cpu.pc + 1] = 0xAB;
   uint16_t pc_copy = chip8.cpu.pc;
@@ -733,7 +733,7 @@ void tick_executes_fetch_and_decode_test(void) {
   TEST_ASSERT_EQUAL_HEX8(0xAB, chip8.cpu.v[0x1]);
 }
 
-void tick_respects_chip8_state_test(void) {
+void chip8_tick_respects_chip8_state_test(void) {
 
   uint16_t pc_copy = chip8.cpu.pc;
   chip8_tick(&chip8);
@@ -847,7 +847,7 @@ void chip8_get_current_error_message_test(void) {
   TEST_ASSERT_NULL(chip8_get_current_error_message(NULL));
 }
 
-void assert_decode_success_test(void) {
+void c8i_assert_decode_success_test(void) {
   ASSERT_NO_CRASH(c8i_assert_decode_success(NULL, OP_SUCCESS));
 
   chip8.state = FATAL_ERROR;
@@ -889,7 +889,7 @@ void assert_decode_success_test(void) {
   TEST_ASSERT_EQUAL_INT(8, ERR_LAST);
 }
 
-void chip8_panic_test(void) {
+void c8i_panic_test(void) {
   ASSERT_NO_CRASH(c8i_panic(NULL, ERR_UNKNOWN));
 
   c8i_panic(&chip8, ERR_NONE);
@@ -1073,7 +1073,7 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_EXA1_test);
   RUN_TEST(op_FX0A_test);
 
-  RUN_TEST(decrease_timers_test);
+  RUN_TEST(chip8_decrease_timers_test);
 
   RUN_TEST(chip8_is_beep_test);
   RUN_TEST(chip8_send_keyboard_test);
@@ -1081,12 +1081,12 @@ int main(int argc, char *argv[]) {
   RUN_TEST(c8i_decode_handles_unknown_opcodes_test);
 
   RUN_TEST(c8i_fetch_test);
-  RUN_TEST(fetch_prevents_memory_overread_test);
-  RUN_TEST(fetch_preserves_existing_fatal_error_test);
+  RUN_TEST(c8i_fetch_prevents_memory_overread_test);
+  RUN_TEST(c8i_fetch_preserves_existing_fatal_error_test);
 
-  RUN_TEST(tick_handles_NULL_correctly_test);
-  RUN_TEST(tick_executes_fetch_and_decode_test);
-  RUN_TEST(tick_respects_chip8_state_test);
+  RUN_TEST(chip8_tick_handles_NULL_correctly_test);
+  RUN_TEST(chip8_tick_executes_fetch_and_decode_test);
+  RUN_TEST(chip8_tick_respects_chip8_state_test);
 
   RUN_TEST(chip8_update_framebuffer_test);
   RUN_TEST(chip8_update_framebuffer_respects_is_dirty_flag_test);
@@ -1100,8 +1100,8 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_get_error_code_test);
   RUN_TEST(chip8_get_error_message_test);
   RUN_TEST(chip8_get_current_error_message_test);
-  RUN_TEST(assert_decode_success_test);
-  RUN_TEST(chip8_panic_test);
+  RUN_TEST(c8i_assert_decode_success_test);
+  RUN_TEST(c8i_panic_test);
   RUN_TEST(chip8_set_seed_test);
 
   RUN_TEST(chip8_should_tick_test);

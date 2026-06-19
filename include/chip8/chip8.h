@@ -31,7 +31,6 @@ typedef enum {
 } Chip8State;
 
 typedef uint8_t framebuffer_t[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];
-
 typedef struct Chip8 Chip8;
 
 Chip8* chip8_create(void);
@@ -47,12 +46,6 @@ const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8);
 bool chip8_is_framebuffer_dirty(const Chip8 *chip8);
 
 void chip8_destroy(Chip8 *chip8);
-
-bool chip8_load_rom(Chip8 *chip8, const char *rom_path);
-
-bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash);
-
-uint32_t chip8_get_rom_crc32(const Chip8 *chip8);
 
 void chip8_timers_tick(Chip8 *chip8);
 
@@ -73,5 +66,15 @@ const char* chip8_get_current_error_message(const Chip8 *chip8);
 bool chip8_should_tick(const Chip8 *chip8);
 
 bool chip8_should_terminate(const Chip8 *chip8);
+
+// cpu.c
+void chip8_decrease_timers(Chip8* chip8);
+
+// memory.c
+bool chip8_load_rom(Chip8 *chip8, const char *rom_path);
+
+bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash);
+
+uint32_t chip8_get_rom_crc32(const Chip8 *chip8);
 
 #endif

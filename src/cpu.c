@@ -389,7 +389,7 @@ static decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
   return OP_UNKNOWN;
 }
 
-void decrease_timers(Chip8* chip8) {
+void chip8_decrease_timers(Chip8* chip8) {
   if (chip8 != NULL) {
     if (chip8->cpu.delay_timer > 0) {
       chip8->cpu.delay_timer--;

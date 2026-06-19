@@ -96,33 +96,11 @@ void chip8_destroy(Chip8 *chip8) {
   free(NULL);
 }
 
-bool chip8_load_rom(Chip8 *chip8, const char *rom_path) {
-  if (chip8 == NULL || rom_path == NULL) {
-    return false;
-  }
-
-  return load_rom(&chip8->memory, rom_path);
-}
-
-bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash) {
-  if (chip8 == NULL) {
-    return false;
-  }
-  return verify_memory_crc32(&chip8->memory, crc32_hash);
-}
-
-uint32_t chip8_get_rom_crc32(const Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return 0;
-  }
-  return get_rom_crc32(&chip8->memory);
-}
-
 void chip8_timers_tick(Chip8 *chip8) {
   if (chip8 == NULL) {
     return;
   }
-  decrease_timers(chip8);
+  chip8_decrease_timers(chip8);
 }
 
 bool chip8_is_beep(const Chip8 *chip8) {

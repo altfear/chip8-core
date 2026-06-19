@@ -5,8 +5,8 @@
 #include <stdio.h>
 #include <zlib.h>
 
-bool load_rom(Chip8Memory *memory, const char *filename) {
-  FILE *rom = fopen(filename, "rb");
+bool chip8_load_rom(Chip8 *chip8, const char *rom_path) {
+  FILE *rom = fopen(rom_path, "rb");
 
   if (rom == NULL) {
     fprintf(stderr, "Error: failed to open the rom\n");
@@ -23,14 +23,14 @@ bool load_rom(Chip8Memory *memory, const char *filename) {
     return false;
   }
 
-  size_t bytes_read = fread(&memory->ram[ROM_START_ADDR], sizeof(uint8_t), rom_size, rom);
+  size_t bytes_read = fread(&chip8->memory.ram[ROM_START_ADDR], sizeof(uint8_t), rom_size, rom);
 
   if (bytes_read != (size_t)rom_size) {
     fprintf(stderr, "Error: failed to load rom\n");
     fclose(rom);
     return false;
   } else {
-    memory->rom_size = (size_t)rom_size;
+    chip8->memory.rom_size = (size_t)rom_size;
   }
 
   fclose(rom);
@@ -38,16 +38,15 @@ bool load_rom(Chip8Memory *memory, const char *filename) {
 
 }
 
-bool verify_memory_crc32(const Chip8Memory *memory, uint32_t hash) {
-  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)memory->ram + ROM_START_ADDR, (uInt)memory->rom_size);
-  return calculated_hash == hash;
+bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash) {
+  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)chip8->memory.ram + ROM_START_ADDR, (uInt)chip8->memory.rom_size);
+  return calculated_hash == crc32_hash;
 }
 
-uint32_t get_rom_crc32(const Chip8Memory *memory) {
-  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)memory->ram + ROM_START_ADDR, (uInt)memory->rom_size);
+uint32_t chip8_get_rom_crc32(const Chip8 *chip8) {
+  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)chip8->memory.ram + ROM_START_ADDR, (uInt)chip8->memory.rom_size);
   return calculated_hash;
 }
-
 
 bool c8i_init_memory(Chip8Memory *memory) {
 
