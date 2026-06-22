@@ -272,37 +272,30 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
       return OP_SUCCESS;
 
     case 0x0A:
-      // STATE 1: Keyboard is empty and no key is being tracked yet
-      if (chip8->keyboard.keys == 0 && chip8->keyboard.last_key == NOT_A_KEY) {
-        chip8->cpu.pc -= OPCODE_SIZE;
-        return OP_WAIT_FOR_KEY;
-      } else {
-        // STATE 2: Key is pressed, but tracking has not started yet
-        if (chip8->keyboard.last_key == NOT_A_KEY) {
-          for (int i = 0; i < KEYBOARD_SIZE; i++) {
-            if ((chip8->keyboard.keys >> i) & 1) {
-              chip8->keyboard.last_key = i;
-              chip8->cpu.pc -= OPCODE_SIZE;
-              return OP_WAIT_FOR_KEY;
-            }
-          }
-        }
-        // STATE 3: Key is locked, waiting for release
-        if (chip8->keyboard.last_key >= 0 && chip8->keyboard.last_key != NOT_A_KEY) {
-          // Check if the tracked key bit became 0 (released)
-          if (!((chip8->keyboard.keys >> chip8->keyboard.last_key) & 1)) {
-            // Key has released
-            chip8->cpu.v[OPCODE_X(op)] = chip8->keyboard.last_key;
-            chip8->keyboard.last_key = NOT_A_KEY;
-            return OP_SUCCESS;
-          } else {
-            // Key has not released
+      if (chip8->keyboard.last_key == NOT_A_KEY) {
+        for (int i = 0; i < KEYBOARD_SIZE; i++) {
+          if ((chip8->keyboard.keys >> i) & 1) {
+            // STATE 2: Key is pressed, tracking started
+            chip8->keyboard.last_key = i;
             chip8->cpu.pc -= OPCODE_SIZE;
             return OP_WAIT_FOR_KEY;
           }
         }
+        // STATE 1: Keyboard is empty and no key is being tracked yet
+        chip8->cpu.pc -= OPCODE_SIZE;
+        return OP_WAIT_FOR_KEY;
       }
-      return OP_FAIL;
+
+      // STATE 3: Key is locked, waiting for release
+      if (!((chip8->keyboard.keys >> chip8->keyboard.last_key) & 1)) {
+        // Key has released
+        chip8->cpu.v[OPCODE_X(op)] = chip8->keyboard.last_key;
+        chip8->keyboard.last_key = NOT_A_KEY;
+        return OP_SUCCESS;
+      }
+      // Key has not released
+      chip8->cpu.pc -= OPCODE_SIZE;
+      return OP_WAIT_FOR_KEY;
 
     case 0x1E:
       chip8->cpu.i += chip8->cpu.v[OPCODE_X(op)];
