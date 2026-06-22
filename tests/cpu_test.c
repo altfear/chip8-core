@@ -202,13 +202,13 @@ void op_8XY5_test(void) {
 }
 
 void op_8XY6_test(void) {
-  chip8.cpu.v[1] = 0x03;
+  chip8.cpu.v[2] = 0x03;
   chip8.cpu.v[15] = 0;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0x8126));
   TEST_ASSERT_EQUAL_INT(0x03 >> 1, chip8.cpu.v[1]);
   TEST_ASSERT_EQUAL_INT(1, chip8.cpu.v[15]);
 
-  chip8.cpu.v[1] = 0x04;
+  chip8.cpu.v[2] = 0x04;
   chip8.cpu.v[15] = 1;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0x8126));
   TEST_ASSERT_EQUAL_INT(0x04 >> 1, chip8.cpu.v[1]);
@@ -242,13 +242,13 @@ void op_8XY7_test(void) {
 }
 
 void op_8XYE_test(void) {
-  chip8.cpu.v[1] = 0x03;
+  chip8.cpu.v[2] = 0x03;
   chip8.cpu.v[15] = 1;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0x812E));
   TEST_ASSERT_EQUAL_INT((uint8_t)(0x03 << 1), chip8.cpu.v[1]);
   TEST_ASSERT_EQUAL_INT(0, chip8.cpu.v[15]);
 
-  chip8.cpu.v[1] = 0x83;
+  chip8.cpu.v[2] = 0x83;
   chip8.cpu.v[15] = 0;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0x812E));
   TEST_ASSERT_EQUAL_INT((uint8_t)(0x83 << 1), chip8.cpu.v[1]);

@@ -235,9 +235,9 @@ static decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
     }
 
     case 6: {
-      int right_bit = chip8->cpu.v[OPCODE_X(op)] & 0x1;
+      int right_bit = chip8->cpu.v[OPCODE_Y(op)] & 0x1;
 
-      chip8->cpu.v[OPCODE_X(op)] >>= 1;
+      chip8->cpu.v[OPCODE_X(op)] = chip8->cpu.v[OPCODE_Y(op)] >> 1;
       chip8->cpu.v[NUM_VAR_REG - 1] = right_bit;
       return OP_SUCCESS;
     }
@@ -256,9 +256,9 @@ static decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
     }
 
     case 0xE: {
-      int left_bit = (chip8->cpu.v[OPCODE_X(op)] & 0x80) >> 7;
+      int left_bit = (chip8->cpu.v[OPCODE_Y(op)] & 0x80) >> 7;
 
-      chip8->cpu.v[OPCODE_X(op)] <<= 1;
+      chip8->cpu.v[OPCODE_X(op)]  = chip8->cpu.v[OPCODE_Y(op)] << 1;
       chip8->cpu.v[NUM_VAR_REG - 1] = left_bit;
       return OP_SUCCESS;
     }
