@@ -41,6 +41,10 @@ Chip8Error c8i_assert_decode_success(Chip8 *chip8, decode_result d_result) {
     case OP_SUCCESS:
       return ERR_NONE;
 
+    case OP_SUCCESS_DXYN:
+      chip8->state = WAITING_FOR_NEXT_FRAME;
+      return ERR_NONE;
+
     case OP_WAIT_FOR_KEY:
       chip8->state = WAITING_FOR_INPUT;
       return ERR_NONE;

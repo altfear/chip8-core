@@ -26,6 +26,7 @@ typedef enum {
   RUNNING,
   PAUSED,
   WAITING_FOR_INPUT,
+  WAITING_FOR_NEXT_FRAME,
   STOPPED,
   FATAL_ERROR,
 } Chip8State;

@@ -287,7 +287,7 @@ void op_DXYN_draw_test(void) {
   chip8.cpu.v[1] = 4;
   chip8.display.framebuffer_is_dirty = false;
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
   TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[4]);
@@ -307,8 +307,8 @@ void op_DXYN_erase_test(void) {
   chip8.cpu.v[1] = 4;
 
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
 
   TEST_ASSERT_EQUAL_HEX8(0x1, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
@@ -326,7 +326,7 @@ void op_DXYN_prevents_memory_corruption_test(void) {
   chip8.cpu.v[1] = 30;
   Chip8 snapshot = chip8;
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
 
   memset(&chip8.display, 0, sizeof(Chip8Display));
   TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
@@ -338,7 +338,7 @@ void op_DXYN_prevents_overflow_x_test(void) {
   chip8.cpu.v[1] = 4;
   chip8.cpu.i = 0x50;
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
 
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
@@ -356,7 +356,7 @@ void op_DXYN_prevents_memory_overread(void) {
   chip8.cpu.v[1] = 4;
 
   chip8.cpu.i = MEMORY_SIZE - 5;
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
 
   chip8.cpu.i = MEMORY_SIZE - 1;
   TEST_ASSERT_EQUAL_INT(OP_DXYN_CLIPPED, c8i_decode(&chip8, 0xD015));
@@ -980,6 +980,7 @@ void ibm_logo_test(void) {
   chip8_load_rom(&chip8, "./tests/roms/2-ibm-logo.ch8");
 
   for (int tick = 0; tick < 20; tick++) {
+    chip8_timers_tick(&chip8);
     chip8_tick(&chip8);
   }
 
@@ -998,6 +999,7 @@ void corax_plus_test() {
   chip8_load_rom(&chip8, "./tests/roms/3-corax+.ch8");
 
   for (int tick = 0; tick < 306; tick++) {
+    chip8_timers_tick(&chip8);
     chip8_tick(&chip8);
   }
 
@@ -1016,6 +1018,7 @@ void flags_test(void) {
   chip8_load_rom(&chip8, "./tests/roms/4-flags.ch8");
 
   for (int tick = 0; tick < 952; tick++) {
+    chip8_timers_tick(&chip8);
     chip8_tick(&chip8);
   }
 

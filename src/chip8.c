@@ -101,6 +101,10 @@ void chip8_timers_tick(Chip8 *chip8) {
     return;
   }
   chip8_decrease_timers(chip8);
+
+  if (chip8->state == WAITING_FOR_NEXT_FRAME) {
+    chip8->state = RUNNING;
+  }
 }
 
 bool chip8_is_beep(const Chip8 *chip8) {
@@ -180,6 +184,7 @@ bool chip8_should_tick(const Chip8 *chip8) {
 
     case PAUSED:
     case STOPPED:
+    case WAITING_FOR_NEXT_FRAME:
     default:
       return false;
   }
@@ -194,6 +199,7 @@ bool chip8_should_terminate(const Chip8 *chip8) {
     case RUNNING:
     case PAUSED:
     case WAITING_FOR_INPUT:
+    case WAITING_FOR_NEXT_FRAME:
     case STOPPED:
       return false;
 
