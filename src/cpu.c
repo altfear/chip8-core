@@ -194,17 +194,23 @@ static decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
 
     case 1:
       chip8->cpu.v[OPCODE_X(op)] |= chip8->cpu.v[OPCODE_Y(op)];
-      chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      if (chip8->quirks.vf_reset) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
       return OP_SUCCESS;
 
     case 2:
       chip8->cpu.v[OPCODE_X(op)] &= chip8->cpu.v[OPCODE_Y(op)];
-      chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      if (chip8->quirks.vf_reset) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
       return OP_SUCCESS;
 
     case 3:
       chip8->cpu.v[OPCODE_X(op)] ^= chip8->cpu.v[OPCODE_Y(op)];
-      chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      if (chip8->quirks.vf_reset) {
+        chip8->cpu.v[NUM_VAR_REG - 1] = 0;
+      }
       return OP_SUCCESS;
 
     case 4: {
