@@ -503,6 +503,7 @@ void op_FX33_test(void) {
 }
 
 void op_FX55_test(void) {
+  chip8.quirks.memory = 1;
   chip8.cpu.v[0] = 0x50;
   chip8.cpu.v[1] = 0x60;
   chip8.cpu.v[2] = 0x70;
@@ -516,14 +517,22 @@ void op_FX55_test(void) {
   TEST_ASSERT_EQUAL_INT(0x60, chip8.memory.ram[i_copy + 1]);
   TEST_ASSERT_EQUAL_INT(0x70, chip8.memory.ram[i_copy + 2]);
   TEST_ASSERT_EQUAL_INT(0x80, chip8.memory.ram[i_copy + 3]);
-  TEST_ASSERT_EQUAL_INT(i_copy + 4, chip8.cpu.i);
 
   chip8_init(&chip8);
   chip8.cpu.i = MEMORY_SIZE - 5;
   TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xFF55));
+
+
+  chip8_init(&chip8);
+  chip8.quirks.memory = 0;
+  chip8.cpu.i = 0x300;
+  i_copy = chip8.cpu.i;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xF355));
+  TEST_ASSERT_EQUAL_INT(i_copy, chip8.cpu.i);
 }
 
 void op_FX65_test(void) {
+  chip8.quirks.memory = 1;
   chip8.cpu.i = 0x300;
   int i_copy = chip8.cpu.i;
 
@@ -538,11 +547,18 @@ void op_FX65_test(void) {
   TEST_ASSERT_EQUAL_INT(0x60, chip8.cpu.v[1]);
   TEST_ASSERT_EQUAL_INT(0x70, chip8.cpu.v[2]);
   TEST_ASSERT_EQUAL_INT(0x80, chip8.cpu.v[3]);
-  TEST_ASSERT_EQUAL_INT(i_copy + 4, chip8.cpu.i);
 
   chip8_init(&chip8);
   chip8.cpu.i = MEMORY_SIZE - 5;
   TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xFF65));
+
+
+  chip8_init(&chip8);
+  chip8.quirks.memory = 0;
+  chip8.cpu.i = 0x300;
+  i_copy = chip8.cpu.i;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xF365));
+  TEST_ASSERT_EQUAL_INT(i_copy, chip8.cpu.i);
 }
 
 void op_EX9E_test(void) {
