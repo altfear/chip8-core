@@ -55,6 +55,15 @@ typedef struct {
   uint8_t target_reg;
 } Chip8Keyboard;
 
+typedef struct {
+  uint8_t vf_reset : 1;
+  uint8_t memory : 1;
+  uint8_t display_wait : 1;
+  uint8_t clipping: 1;
+  uint8_t shifting: 1;
+  uint8_t jumping: 1;
+} Chip8Quirks;
+
 struct Chip8 {
   Chip8State state;
   Chip8Error error_code;
@@ -62,6 +71,7 @@ struct Chip8 {
   Chip8Display display;
   Chip8Memory memory;
   Chip8Keyboard keyboard;
+  Chip8Quirks quirks;
 };
 
 typedef enum {

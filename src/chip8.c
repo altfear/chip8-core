@@ -21,6 +21,8 @@ Chip8* chip8_init(Chip8 *chip8) {
   chip8->state = RUNNING;
   chip8->error_code = ERR_NONE;
   chip8->keyboard.last_key = NOT_A_KEY;
+  chip8_set_quirks(chip8, CHIP8_PRESET_CLASSIC);
+
   return chip8;
 }
 
@@ -207,4 +209,16 @@ bool chip8_should_terminate(const Chip8 *chip8) {
     default:
       return true;
   }
+}
+
+void chip8_set_quirks(Chip8 *chip8, uint8_t mask) {
+  if (chip8 == NULL) {
+    return;
+  }
+  chip8->quirks.vf_reset = (mask & CHIP8_QUIRK_VF_RESET) ? 1 : 0;
+  chip8->quirks.memory = (mask & CHIP8_QUIRK_MEMORY) ? 1 : 0;
+  chip8->quirks.display_wait = (mask & CHIP8_QUIRK_DISPLAY_WAIT) ? 1 : 0;
+  chip8->quirks.clipping = (mask & CHIP8_QUIRK_CLIPPING) ? 1 : 0;
+  chip8->quirks.shifting = (mask & CHIP8_QUIRK_SHIFTING) ? 1 : 0;
+  chip8->quirks.jumping = (mask & CHIP8_QUIRK_JUMPING) ? 1 : 0;
 }

@@ -6,7 +6,6 @@
 #include "chip8/chip8.h"
 #include "chip8/cpu.h"
 #include "chip8/error.h"
-#include "chip8/memory.h"
 #include "chip8/types.h"
 #include "unity_internals.h"
 
@@ -976,6 +975,15 @@ void chip8_should_terminate_test(void) {
   TEST_ASSERT_EQUAL_INT(1, chip8_should_terminate(&chip8));
 }
 
+void chip8_set_quirks_test(void) {
+  ASSERT_NO_CRASH(chip8_set_quirks(NULL, 1));
+
+  chip8_set_quirks(&chip8, 0x38);
+  TEST_ASSERT_EQUAL_INT(1, chip8.quirks.clipping);
+  TEST_ASSERT_EQUAL_INT(1, chip8.quirks.shifting);
+  TEST_ASSERT_EQUAL_INT(1, chip8.quirks.jumping);
+}
+
 void ibm_logo_test(void) {
   chip8_load_rom(&chip8, "./tests/roms/2-ibm-logo.ch8");
 
@@ -1115,6 +1123,7 @@ int main(int argc, char *argv[]) {
 
   RUN_TEST(chip8_should_tick_test);
   RUN_TEST(chip8_should_terminate_test);
+  RUN_TEST(chip8_set_quirks_test);
 
   RUN_TEST(ibm_logo_test);
   RUN_TEST(corax_plus_test);

@@ -31,6 +31,18 @@ typedef enum {
   FATAL_ERROR,
 } Chip8State;
 
+typedef enum {
+  CHIP8_QUIRK_VF_RESET = 1 << 0,
+  CHIP8_QUIRK_MEMORY = 1 << 1,
+  CHIP8_QUIRK_DISPLAY_WAIT = 1 << 2,
+  CHIP8_QUIRK_CLIPPING = 1 << 3,
+  CHIP8_QUIRK_SHIFTING = 1 << 4,
+  CHIP8_QUIRK_JUMPING = 1 << 5,
+
+  CHIP8_PRESET_CLASSIC = 0xF,
+  CHIP8_PRESET_MODERN = 0x38,
+} Chip8QuirksFlags;
+
 typedef uint8_t framebuffer_t[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];
 typedef struct Chip8 Chip8;
 
@@ -67,6 +79,8 @@ const char* chip8_get_current_error_message(const Chip8 *chip8);
 bool chip8_should_tick(const Chip8 *chip8);
 
 bool chip8_should_terminate(const Chip8 *chip8);
+
+void chip8_set_quirks(Chip8 *chip8, uint8_t mask);
 
 // cpu.c
 void chip8_decrease_timers(Chip8* chip8);
