@@ -148,7 +148,7 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
 
 void c8i_init_cpu(Chip8CPU *cpu) {
   cpu->pc = ROM_START_ADDR;
-  cpu->seed = 0xDEADBEEFu;
+  cpu->seed = DEFAULT_SEED;
 }
 
 static decode_result decode_DXYN(Chip8* chip8, uint16_t op) {

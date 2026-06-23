@@ -10,6 +10,7 @@
 #define STACK_SIZE 16
 #define NUM_VAR_REG 16
 #define OPCODE_SIZE 2
+#define DEFAULT_SEED 0xDEADBEEFu
 
 #define KEYBOARD_SIZE 16
 #define NOT_A_KEY 16
