@@ -116,7 +116,11 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
       break;
 
     case 0xB:
-      chip8->cpu.pc = (chip8->cpu.v[0] + OPCODE_NNN(op)) & MASK_12BIT;
+      if (chip8->quirks.jumping) {
+        chip8->cpu.pc = (chip8->cpu.v[OPCODE_X(op)] + OPCODE_NNN(op)) & MASK_12BIT;
+      } else {
+        chip8->cpu.pc = (chip8->cpu.v[0] + OPCODE_NNN(op)) & MASK_12BIT;
+      }
       d_result = OP_SUCCESS;
       break;
 

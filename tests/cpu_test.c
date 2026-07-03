@@ -315,11 +315,22 @@ void op_ANNN_test(void) {
 }
 
 void op_BNNN_test(void) {
+  chip8.quirks.jumping = 0;
   chip8.cpu.v[0] = 0x30;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xB333));
   TEST_ASSERT_EQUAL_INT(0x333 + 0x30, chip8.cpu.pc);
 
   chip8.cpu.v[0] = 0x30;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xBFFF));
+  TEST_ASSERT_EQUAL_INT(0x2F, chip8.cpu.pc);
+
+  chip8.quirks.jumping = 1;
+
+  chip8.cpu.v[5] = 0x30;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xB533));
+  TEST_ASSERT_EQUAL_INT(0x533 + 0x30, chip8.cpu.pc);
+
+  chip8.cpu.v[0xF] = 0x30;
   TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xBFFF));
   TEST_ASSERT_EQUAL_INT(0x2F, chip8.cpu.pc);
 }
