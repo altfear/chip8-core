@@ -183,7 +183,12 @@ static decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
     }
   }
   chip8->display.framebuffer_is_dirty = true;
-  return OP_SUCCESS_DXYN;
+
+  if (chip8->quirks.display_wait) {
+    return OP_SUCCESS_DXYN;
+  }
+
+  return OP_SUCCESS;
 }
 
 static decode_result decode_8XYN(Chip8* chip8, uint16_t op) {

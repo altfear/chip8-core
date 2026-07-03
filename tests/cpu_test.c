@@ -299,6 +299,8 @@ void op_CXNN_test(void) {
 }
 
 void op_DXYN_draw_test(void) {
+
+  chip8.quirks.display_wait = 1;
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
@@ -319,6 +321,8 @@ void op_DXYN_draw_test(void) {
 }
 
 void op_DXYN_erase_test(void) {
+
+  chip8.quirks.display_wait = 1;
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
@@ -339,6 +343,8 @@ void op_DXYN_erase_test(void) {
 }
 
 void op_DXYN_prevents_memory_corruption_test(void) {
+
+  chip8.quirks.display_wait = 1;
   chip8.cpu.i = 0x50;
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 30;
@@ -351,6 +357,8 @@ void op_DXYN_prevents_memory_corruption_test(void) {
 }
 
 void op_DXYN_prevents_overflow_x_test(void) {
+
+  chip8.quirks.display_wait = 1;
   chip8.cpu.v[0xF] = 0x1;
   chip8.cpu.v[0] = 68;
   chip8.cpu.v[1] = 4;
@@ -368,8 +376,9 @@ void op_DXYN_prevents_overflow_x_test(void) {
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[9]);
 }
 
-void op_DXYN_prevents_memory_overread(void) {
+void op_DXYN_prevents_memory_overread_test(void) {
 
+  chip8.quirks.display_wait = 1;
   chip8.cpu.v[0] = 4;
   chip8.cpu.v[1] = 4;
 
@@ -383,6 +392,13 @@ void op_DXYN_prevents_memory_overread(void) {
   chip8.state = RUNNING;
   chip8.error_code = ERR_NONE;
   TEST_ASSERT_EQUAL_INT(OP_DXYN_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xD015));
+}
+
+void op_DXYN_display_wait_off_test(void) {
+  chip8.quirks.display_wait = 0;
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS, c8i_decode(&chip8, 0xD015));
 }
 
 void op_3XNN_test(void) {
@@ -1105,7 +1121,8 @@ int main(int argc, char *argv[]) {
   RUN_TEST(op_DXYN_erase_test);
   RUN_TEST(op_DXYN_prevents_memory_corruption_test);
   RUN_TEST(op_DXYN_prevents_overflow_x_test);
-  RUN_TEST(op_DXYN_prevents_memory_overread);
+  RUN_TEST(op_DXYN_prevents_memory_overread_test);
+  RUN_TEST(op_DXYN_display_wait_off_test);
 
   RUN_TEST(op_3XNN_test);
   RUN_TEST(op_4XNN_test);
