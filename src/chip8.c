@@ -139,41 +139,6 @@ Chip8State chip8_get_status(const Chip8 *chip8) {
   }
 }
 
-Chip8Error chip8_get_error_code(const Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return ERR_CHIP8_DOES_NOT_EXIST;
-  } else {
-    return chip8->error_code;
-  }
-}
-
-const char* chip8_get_error_message(Chip8Error error_code) {
-  switch (error_code) {
-    case ERR_NONE:
-      return NULL;
-    case ERR_PC_OUT_OF_BOUNDS:
-      return "Program counter out of memory bounds";
-    case ERR_DXYN_MEMORY_CORRUPTION:
-      return "Sprite rendering (DXYN) attempted to read past memory boundaries";
-    case ERR_STACK_OVERFLOW:
-      return "Stack overflow";
-    case ERR_STACK_UNDERFLOW:
-      return "Stack underflow";
-    case ERR_UNKNOWN_OPCODE:
-      return "Decoder choked on an invalid or unimplemented opcode";
-    default:
-      return NULL;
-  }
-}
-
-const char* chip8_get_current_error_message(const Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return NULL;
-  } else {
-    return chip8_get_error_message(chip8_get_error_code(chip8));
-  }
-}
-
 bool chip8_should_tick(const Chip8 *chip8) {
   if (chip8 == NULL) {
     return false;

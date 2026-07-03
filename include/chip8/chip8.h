@@ -70,12 +70,6 @@ size_t chip8_get_size(const Chip8 *chip8);
 
 Chip8State chip8_get_status(const Chip8 *chip8);
 
-Chip8Error chip8_get_error_code(const Chip8 *chip8);
-
-const char* chip8_get_error_message(Chip8Error error_code);
-
-const char* chip8_get_current_error_message(const Chip8 *chip8);
-
 bool chip8_should_tick(const Chip8 *chip8);
 
 bool chip8_should_terminate(const Chip8 *chip8);
@@ -91,5 +85,14 @@ bool chip8_load_rom(Chip8 *chip8, const char *rom_path);
 bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash);
 
 uint32_t chip8_get_rom_crc32(const Chip8 *chip8);
+
+// error.c
+
+Chip8Error chip8_get_error_code(const Chip8 *chip8);
+
+const char* chip8_get_error_message(Chip8Error error_code);
+
+const char* chip8_get_current_error_message(const Chip8 *chip8);
+
 
 #endif
