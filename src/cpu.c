@@ -344,7 +344,7 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
 
     case 0x29: {
       uint8_t glyph_number = chip8->cpu.v[OPCODE_X(op)] & MASK_4BIT;
-      chip8->cpu.i = FONT_START_ADDR + glyph_number * FONT_GLYPH_HEIGHT;
+      chip8->cpu.i = (FONT_START_ADDR + glyph_number * FONT_GLYPH_HEIGHT) & MASK_12BIT;
       return OP_SUCCESS;
     }
 
@@ -370,7 +370,7 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
         }
 
         if (chip8->quirks.memory) {
-          chip8->cpu.i = i_start + X + 1;
+          chip8->cpu.i = (i_start + X + 1) & MASK_12BIT;
         }
         return OP_SUCCESS;
 
@@ -389,7 +389,7 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
         }
 
         if (chip8->quirks.memory) {
-          chip8->cpu.i = i_start + X + 1;
+          chip8->cpu.i = (i_start + X + 1) & MASK_12BIT;
         }
         return OP_SUCCESS;
 
