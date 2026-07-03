@@ -82,7 +82,7 @@ Chip8Error c8i_assert_decode_success(Chip8 *chip8, decode_result d_result) {
 const char* chip8_get_error_message(Chip8Error error_code) {
   switch (error_code) {
     case ERR_NONE:
-      return NULL;
+      return "No error";
     case ERR_PC_OUT_OF_BOUNDS:
       return "Program counter out of memory bounds";
     case ERR_DXYN_MEMORY_CORRUPTION:
@@ -94,7 +94,7 @@ const char* chip8_get_error_message(Chip8Error error_code) {
     case ERR_UNKNOWN_OPCODE:
       return "Decoder choked on an invalid or unimplemented opcode";
     default:
-      return NULL;
+      return "Unknown error";
   }
 }
 

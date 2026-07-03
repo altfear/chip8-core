@@ -934,8 +934,8 @@ void chip8_get_error_code_test(void) {
 }
 
 void chip8_get_error_message_test(void) {
-  TEST_ASSERT_NULL(chip8_get_error_message(999));
-  TEST_ASSERT_NULL(chip8_get_error_message(ERR_NONE));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(999));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_NONE));
   TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_PC_OUT_OF_BOUNDS));
   TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_DXYN_MEMORY_CORRUPTION));
   TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_UNKNOWN_OPCODE));
