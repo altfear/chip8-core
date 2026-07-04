@@ -1,7 +1,9 @@
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <unity.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "chip8/chip8.h"
 #include "chip8/cpu.h"
@@ -908,7 +910,38 @@ void chip8_is_framebuffer_dirty_test(void) {
 }
 
 void chip8_load_rom_test(void) {
-  TEST_IGNORE();
+  uint8_t mock_rom[] = {0x00, 0x0E, 0xA2, 0xA2};
+  uint8_t mock_rom_empty[] = {0x00, 0x00, 0x00, 0x00};
+  size_t mock_rom_size = sizeof(mock_rom);
+  Chip8Error err = ERR_NONE;
+
+  err = chip8_load_rom(&chip8, mock_rom, mock_rom_size);
+
+  TEST_ASSERT_EQUAL_INT(ERR_NONE, err);
+  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_MEMORY(mock_rom, &chip8.memory.ram[0x200], mock_rom_size);
+
+  chip8_init(&chip8);
+
+  err = chip8_load_rom(NULL, mock_rom, mock_rom_size);
+  TEST_ASSERT_EQUAL_INT(ERR_CHIP8_DOES_NOT_EXIST, err);
+
+  chip8_init(&chip8);
+
+  err = chip8_load_rom(&chip8, NULL, mock_rom_size);
+  TEST_ASSERT_EQUAL_INT(ERR_ROM_NOT_VALID, err);
+  TEST_ASSERT_EQUAL_INT(ERR_ROM_NOT_VALID, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
+
+  chip8_init(&chip8);
+
+  err = chip8_load_rom(&chip8, mock_rom, MEMORY_SIZE - ROM_START_ADDR + 1);
+  TEST_ASSERT_EQUAL_INT(ERR_ROM_TOO_BIG, err);
+  TEST_ASSERT_EQUAL_INT(ERR_ROM_TOO_BIG, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
 }
 
 void chip8_verify_rom_crc32_test(void) {
@@ -985,7 +1018,12 @@ void c8i_assert_decode_success_test(void) {
   TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
   TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
 
-  TEST_ASSERT_EQUAL_INT(8, ERR_LAST);
+  chip8_init(&chip8);
+  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, c8i_assert_decode_success(&chip8, OP_I_OUT_OF_BOUNDS));
+  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, chip8.error_code);
+
+  TEST_ASSERT_EQUAL_INT(10, ERR_LAST);
 }
 
 void c8i_panic_test(void) {
@@ -1079,7 +1117,16 @@ void chip8_set_quirks_test(void) {
 }
 
 void ibm_logo_test(void) {
-  chip8_load_rom(&chip8, "./tests/roms/2-ibm-logo.ch8");
+
+  FILE *rom = fopen("./tests/roms/2-ibm-logo.ch8", "rb");
+  fseek(rom, 0, SEEK_END);
+  size_t rom_size = ftell(rom);
+  rewind(rom);
+  uint8_t *rom_buffer = malloc(rom_size);
+  fread(rom_buffer, sizeof(uint8_t), rom_size, rom);
+  fclose(rom);
+  chip8_load_rom(&chip8, rom_buffer, rom_size);
+  free(rom_buffer);
 
   for (int tick = 0; tick < 20; tick++) {
     chip8_timers_tick(&chip8);
@@ -1098,7 +1145,16 @@ void ibm_logo_test(void) {
 }
 
 void corax_plus_test() {
-  chip8_load_rom(&chip8, "./tests/roms/3-corax+.ch8");
+
+  FILE *rom = fopen("./tests/roms/3-corax+.ch8", "rb");
+  fseek(rom, 0, SEEK_END);
+  size_t rom_size = ftell(rom);
+  rewind(rom);
+  uint8_t *rom_buffer = malloc(rom_size);
+  fread(rom_buffer, sizeof(uint8_t), rom_size, rom);
+  fclose(rom);
+  chip8_load_rom(&chip8, rom_buffer, rom_size);
+  free(rom_buffer);
 
   for (int tick = 0; tick < 306; tick++) {
     chip8_timers_tick(&chip8);
@@ -1117,7 +1173,15 @@ void corax_plus_test() {
 }
 
 void flags_test(void) {
-  chip8_load_rom(&chip8, "./tests/roms/4-flags.ch8");
+  FILE *rom = fopen("./tests/roms/4-flags.ch8", "rb");
+  fseek(rom, 0, SEEK_END);
+  size_t rom_size = ftell(rom);
+  rewind(rom);
+  uint8_t *rom_buffer = malloc(rom_size);
+  fread(rom_buffer, sizeof(uint8_t), rom_size, rom);
+  fclose(rom);
+  chip8_load_rom(&chip8, rom_buffer, rom_size);
+  free(rom_buffer);
 
   for (int tick = 0; tick < 952; tick++) {
     chip8_timers_tick(&chip8);

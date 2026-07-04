@@ -81,10 +81,14 @@ Chip8Error c8i_assert_decode_success(Chip8 *chip8, decode_result d_result) {
 
 const char* chip8_get_error_message(Chip8Error error_code) {
   switch (error_code) {
+    case ERR_CHIP8_DOES_NOT_EXIST:
+      return "Chip8 instance does not exist";
     case ERR_NONE:
       return "No error";
     case ERR_PC_OUT_OF_BOUNDS:
       return "Program counter out of memory bounds";
+    case ERR_I_OUT_OF_BOUNDS:
+      return "Index register out of memory bounds";
     case ERR_DXYN_MEMORY_CORRUPTION:
       return "Sprite rendering (DXYN) attempted to read past memory boundaries";
     case ERR_STACK_OVERFLOW:
@@ -93,6 +97,12 @@ const char* chip8_get_error_message(Chip8Error error_code) {
       return "Stack underflow";
     case ERR_UNKNOWN_OPCODE:
       return "Decoder choked on an invalid or unimplemented opcode";
+    case ERR_ROM_TOO_BIG:
+      return "Rom size too big";
+    case ERR_ROM_NOT_VALID:
+      return "Failed to load rom";
+    case ERR_UNKNOWN:
+    case ERR_LAST:
     default:
       return "Unknown error";
   }

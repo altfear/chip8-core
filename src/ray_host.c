@@ -1,5 +1,8 @@
 #include <raylib.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "chip8/chip8.h"
 
 #define SCALE 15
@@ -14,10 +17,11 @@ int main(int argc, char *argv[]) {
 
   Chip8* chip8 = chip8_create();
 
-  if (!chip8_load_rom(chip8, argv[1])) {
-    chip8_destroy(chip8);
-    return 1;
-  }
+  int bytes_read = 0;
+  uint8_t *rom_buffer = LoadFileData(argv[1], &bytes_read);
+  if (!rom_buffer) return 1;
+  chip8_load_rom(chip8, rom_buffer, (size_t)bytes_read);
+  UnloadFileData(rom_buffer);
 
   InitWindow(FRAMEBUFFER_WIDTH * SCALE, FRAMEBUFFER_HEIGHT * SCALE, "ray_host");
   SetTargetFPS(FPS);

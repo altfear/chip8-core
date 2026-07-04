@@ -18,6 +18,8 @@ typedef enum {
   ERR_STACK_OVERFLOW,
   ERR_UNKNOWN_OPCODE,
   ERR_UNKNOWN,
+  ERR_ROM_TOO_BIG,
+  ERR_ROM_NOT_VALID,
   ERR_LAST,
 } Chip8Error;
 
@@ -80,7 +82,7 @@ void chip8_set_quirks(Chip8 *chip8, uint8_t mask);
 void chip8_decrease_timers(Chip8* chip8);
 
 // memory.c
-bool chip8_load_rom(Chip8 *chip8, const char *rom_path);
+Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size);
 
 bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash);
 

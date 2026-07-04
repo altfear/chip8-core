@@ -1,41 +1,32 @@
 #include "chip8/memory.h"
+#include "chip8/chip8.h"
+#include "chip8/error.h"
 #include "chip8/font.h"
+#include "chip8/types.h"
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <zlib.h>
 
-bool chip8_load_rom(Chip8 *chip8, const char *rom_path) {
-  FILE *rom = fopen(rom_path, "rb");
-
-  if (rom == NULL) {
-    fprintf(stderr, "Error: failed to open the rom\n");
-    return false;
+Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size) {
+  if (chip8 == NULL) {
+    return ERR_CHIP8_DOES_NOT_EXIST;
   }
 
-  fseek(rom, 0, SEEK_END);
-  long rom_size = ftell(rom);
-  rewind(rom);
-
-  if (rom_size > (MEMORY_SIZE - ROM_START_ADDR)) {
-    fprintf(stderr, "Error: failed to load rom, not enough space\n");
-    fclose(rom);
-    return false;
+  if (rom_ptr == NULL || rom_size == 0) {
+    c8i_panic(chip8, ERR_ROM_NOT_VALID);
+    return ERR_ROM_NOT_VALID;
   }
 
-  size_t bytes_read = fread(&chip8->memory.ram[ROM_START_ADDR], sizeof(uint8_t), rom_size, rom);
-
-  if (bytes_read != (size_t)rom_size) {
-    fprintf(stderr, "Error: failed to load rom\n");
-    fclose(rom);
-    return false;
-  } else {
-    chip8->memory.rom_size = (size_t)rom_size;
+  if (rom_size > MEMORY_SIZE - ROM_START_ADDR) {
+    c8i_panic(chip8, ERR_ROM_TOO_BIG);
+    return ERR_ROM_TOO_BIG;
   }
 
-  fclose(rom);
-  return true;
+  memcpy(&chip8->memory.ram[ROM_START_ADDR], rom_ptr, rom_size);
 
+  return ERR_NONE;
 }
 
 bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash) {
