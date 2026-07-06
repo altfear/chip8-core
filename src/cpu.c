@@ -13,7 +13,7 @@ static uint32_t xorshift32(uint32_t seed);
 
 uint16_t c8i_fetch(Chip8* chip8) {
   if (chip8->cpu.pc + 1 >= MEMORY_SIZE) {
-    c8i_panic(chip8, ERR_PC_OUT_OF_BOUNDS);
+    c8i_panic(chip8, CHIP8_ERR_PC_OUT_RAM);
     return 0;
   }
 
@@ -41,7 +41,7 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
           d_result = OP_SUCCESS;
           break;
         } else {
-          d_result = OP_STACK_UNDERFLOW;
+          d_result = OP_ERR_STACK_UNDERFLOW;
           break;
         }
       }
@@ -58,7 +58,7 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
         chip8->cpu.stack[chip8->cpu.sp++] = chip8->cpu.pc;
         chip8->cpu.pc = OPCODE_NNN(op);
       } else {
-        d_result = OP_STACK_OVERFLOW;
+        d_result = OP_ERR_STACK_OVERFLOW;
         break;
       }
       d_result = OP_SUCCESS;
@@ -76,7 +76,7 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
 
     case 0x5:
       if (OPCODE_N(op) != 0) {
-        d_result = OP_UNKNOWN;
+        d_result = OP_ERR_UNKNOWN;
         break;
       }
       if (chip8->cpu.v[OPCODE_X(op)] == chip8->cpu.v[OPCODE_Y(op)]) {
@@ -101,7 +101,7 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
 
     case 0x9:
       if (OPCODE_N(op) != 0) {
-        d_result = OP_UNKNOWN;
+        d_result = OP_ERR_UNKNOWN;
         break;
       }
       if (chip8->cpu.v[OPCODE_X(op)] != chip8->cpu.v[OPCODE_Y(op)]) {
@@ -144,7 +144,7 @@ decode_result c8i_decode(Chip8* chip8, uint16_t op) {
   }
 
   if (d_result == OP_PROCESSING) {
-    return OP_UNKNOWN;
+    return OP_ERR_UNKNOWN;
   } else {
     return d_result;
   }
@@ -160,12 +160,8 @@ static decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
   size_t start = chip8->cpu.i;
   uint8_t n = OPCODE_N(op);
 
-  if (start >= MEMORY_SIZE) {
-    return OP_DXYN_OUT_OF_BOUNDS;
-  }
-
-  if (start + n > MEMORY_SIZE) {
-    return OP_DXYN_CLIPPED;
+  if (start >= MEMORY_SIZE || start + n > MEMORY_SIZE) {
+    return OP_ERR_DXYN_OUT_RAM;
   }
 
   uint8_t x = chip8->cpu.v[OPCODE_X(op)] % 64;
@@ -189,7 +185,7 @@ static decode_result decode_DXYN(Chip8* chip8, uint16_t op) {
   chip8->display.framebuffer_is_dirty = true;
 
   if (chip8->quirks.display_wait) {
-    return OP_SUCCESS_DXYN;
+    return OP_SUCCESS_VBLANK;
   }
 
   return OP_SUCCESS;
@@ -293,7 +289,7 @@ static decode_result decode_8XYN(Chip8* chip8, uint16_t op) {
     }
   }
 
-  return OP_UNKNOWN;
+  return OP_ERR_UNKNOWN;
 }
 
 static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
@@ -310,12 +306,12 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
             // STATE 2: Key is pressed, tracking started
             chip8->keyboard.last_key = i;
             chip8->cpu.pc -= OPCODE_SIZE;
-            return OP_WAIT_FOR_KEY;
+            return OP_WAIT_KEY;
           }
         }
         // STATE 1: Keyboard is empty and no key is being tracked yet
         chip8->cpu.pc -= OPCODE_SIZE;
-        return OP_WAIT_FOR_KEY;
+        return OP_WAIT_KEY;
       }
 
       // STATE 3: Key is locked, waiting for release
@@ -327,7 +323,7 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
       }
       // Key has not released
       chip8->cpu.pc -= OPCODE_SIZE;
-      return OP_WAIT_FOR_KEY;
+      return OP_WAIT_KEY;
 
     case 0x1E:
       chip8->cpu.i += chip8->cpu.v[OPCODE_X(op)];
@@ -356,7 +352,7 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
         chip8->memory.ram[chip8->cpu.i] = Vx / 100;
         return OP_SUCCESS;
       } else {
-        return OP_I_OUT_OF_BOUNDS;
+        return OP_ERR_I_OUT_RAM;
       }
     }
 
@@ -375,7 +371,7 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
         return OP_SUCCESS;
 
       } else {
-        return OP_I_OUT_OF_BOUNDS;
+        return OP_ERR_I_OUT_RAM;
       }
     }
 
@@ -394,12 +390,12 @@ static decode_result decode_FXNN(Chip8* chip8, uint16_t op) {
         return OP_SUCCESS;
 
       } else {
-        return OP_I_OUT_OF_BOUNDS;
+        return OP_ERR_I_OUT_RAM;
       }
     }
   }
 
-  return OP_UNKNOWN;
+  return OP_ERR_UNKNOWN;
 }
 
 static decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
@@ -421,7 +417,7 @@ static decode_result decode_EXNN(Chip8* chip8, uint16_t op) {
       return OP_SUCCESS;
   }
 
-  return OP_UNKNOWN;
+  return OP_ERR_UNKNOWN;
 }
 
 void chip8_decrease_timers(Chip8* chip8) {

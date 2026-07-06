@@ -18,8 +18,8 @@ Chip8* chip8_init(Chip8 *chip8) {
   memset(chip8, 0, sizeof(Chip8));
   c8i_init_memory(&chip8->memory);
   c8i_init_cpu(&chip8->cpu);
-  chip8->state = RUNNING;
-  chip8->error_code = ERR_NONE;
+  chip8->state = CHIP8_STATE_RUNNING;
+  chip8->error_code = CHIP8_ERR_NONE;
   chip8->keyboard.last_key = NOT_A_KEY;
   chip8_set_quirks(chip8, CHIP8_PRESET_CLASSIC);
 
@@ -49,11 +49,11 @@ void chip8_tick(Chip8 *chip8) {
   if (chip8 == NULL) return;
 
   uint16_t op = 0;
-  if (chip8->state == RUNNING) {
+  if (chip8->state == CHIP8_STATE_RUNNING) {
     op = c8i_fetch(chip8);
   }
 
-  if (chip8->state == RUNNING) {
+  if (chip8->state == CHIP8_STATE_RUNNING) {
     c8i_assert_decode_success(chip8, c8i_decode(chip8, op));
   }
 }
@@ -104,8 +104,8 @@ void chip8_timers_tick(Chip8 *chip8) {
   }
   chip8_decrease_timers(chip8);
 
-  if (chip8->state == WAITING_FOR_NEXT_FRAME) {
-    chip8->state = RUNNING;
+  if (chip8->state == CHIP8_STATE_WAITING_NEXT_FRAME) {
+    chip8->state = CHIP8_STATE_RUNNING;
   }
 }
 
@@ -126,14 +126,14 @@ void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]) {
     }
   }
 
-  if (chip8->state == WAITING_FOR_INPUT) {
-    chip8->state = RUNNING;
+  if (chip8->state == CHIP8_STATE_WAITING_INPUT) {
+    chip8->state = CHIP8_STATE_RUNNING;
   }
 }
 
 Chip8State chip8_get_status(const Chip8 *chip8) {
   if (chip8 == NULL) {
-    return DOES_NOT_EXIST;
+    return CHIP8_STATE_NOT_FOUND;
   } else {
     return chip8->state;
   }
@@ -145,13 +145,13 @@ bool chip8_should_tick(const Chip8 *chip8) {
   }
 
   switch (chip8->state) {
-    case RUNNING:
-    case WAITING_FOR_INPUT:
+    case CHIP8_STATE_RUNNING:
+    case CHIP8_STATE_WAITING_INPUT:
       return true;
 
-    case PAUSED:
-    case STOPPED:
-    case WAITING_FOR_NEXT_FRAME:
+    case CHIP8_STATE_PAUSED:
+    case CHIP8_STATE_STOPPED:
+    case CHIP8_STATE_WAITING_NEXT_FRAME:
     default:
       return false;
   }
@@ -163,14 +163,14 @@ bool chip8_should_terminate(const Chip8 *chip8) {
   }
 
   switch (chip8->state) {
-    case RUNNING:
-    case PAUSED:
-    case WAITING_FOR_INPUT:
-    case WAITING_FOR_NEXT_FRAME:
-    case STOPPED:
+    case CHIP8_STATE_RUNNING:
+    case CHIP8_STATE_PAUSED:
+    case CHIP8_STATE_WAITING_INPUT:
+    case CHIP8_STATE_WAITING_NEXT_FRAME:
+    case CHIP8_STATE_STOPPED:
       return false;
 
-    case FATAL_ERROR:
+    case CHIP8_STATE_FATAL:
     default:
       return true;
   }

@@ -29,20 +29,20 @@ static const unsigned char font[80] = {
 
 Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size) {
   if (chip8 == NULL) {
-    return ERR_CHIP8_DOES_NOT_EXIST;
+    return CHIP8_ERR_NOT_FOUND;
   }
 
   if (rom_ptr == NULL || rom_size == 0) {
-    return ERR_ROM_NOT_VALID;
+    return CHIP8_ERR_ROM_INVALID;
   }
 
   if (rom_size > MEMORY_SIZE - ROM_START_ADDR) {
-    return ERR_ROM_TOO_BIG;
+    return CHIP8_ERR_ROM_TOO_BIG;
   }
 
   memcpy(&chip8->memory.ram[ROM_START_ADDR], rom_ptr, rom_size);
 
-  return ERR_NONE;
+  return CHIP8_ERR_NONE;
 }
 
 uint32_t chip8_crc32(const uint8_t *data, size_t data_size) {

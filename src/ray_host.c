@@ -69,7 +69,7 @@ int main(int argc, char *argv[]) {
   CloseWindow();
 
   int exit_code = 0;
-  if (chip8_get_status(chip8) == FATAL_ERROR) {
+  if (chip8_get_status(chip8) == CHIP8_STATE_FATAL) {
     fprintf(stderr, "Fatal error: %s\n", chip8_get_current_error_message(chip8));
     exit_code = 1;
   }

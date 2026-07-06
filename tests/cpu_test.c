@@ -67,7 +67,7 @@ void op_00EE_test(void) {
   chip8.cpu.sp = 0;
   chip8.cpu.pc = 0xAAA;
 
-  TEST_ASSERT_EQUAL_INT(OP_STACK_UNDERFLOW, c8i_decode(&chip8, 0x00EE));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_STACK_UNDERFLOW, c8i_decode(&chip8, 0x00EE));
 
   TEST_ASSERT_EQUAL_UINT16(0xAAA, chip8.cpu.pc);
 }
@@ -92,7 +92,7 @@ void op_2NNN_test(void) {
   chip8.cpu.pc = 0xBBB;
   chip8.cpu.stack[15] = 0xAAA;
 
-  TEST_ASSERT_EQUAL_INT(OP_STACK_OVERFLOW, c8i_decode(&chip8, 0x2CCC));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_STACK_OVERFLOW, c8i_decode(&chip8, 0x2CCC));
 
   TEST_ASSERT_EQUAL_UINT16(0xBBB, chip8.cpu.pc);
   TEST_ASSERT_EQUAL_UINT16(0xAAA, chip8.cpu.stack[15]);
@@ -353,7 +353,7 @@ void op_DXYN_draw_test(void) {
   chip8.cpu.v[1] = 4;
   chip8.display.framebuffer_is_dirty = false;
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_VBLANK, c8i_decode(&chip8, 0xD015));
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
   TEST_ASSERT_EQUAL_HEX64(0x0F00000000000000, chip8.display.vram[4]);
@@ -375,8 +375,8 @@ void op_DXYN_erase_test(void) {
   chip8.cpu.v[1] = 4;
 
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_VBLANK, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_VBLANK, c8i_decode(&chip8, 0xD015));
 
   TEST_ASSERT_EQUAL_HEX8(0x1, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
@@ -396,7 +396,7 @@ void op_DXYN_prevents_memory_corruption_test(void) {
   chip8.cpu.v[1] = 30;
   Chip8 snapshot = chip8;
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_VBLANK, c8i_decode(&chip8, 0xD015));
 
   memset(&chip8.display, 0, sizeof(Chip8Display));
   TEST_ASSERT_EQUAL_MEMORY(&snapshot, &chip8, sizeof(Chip8));
@@ -410,7 +410,7 @@ void op_DXYN_prevents_overflow_x_test(void) {
   chip8.cpu.v[1] = 4;
   chip8.cpu.i = 0x50;
 
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_VBLANK, c8i_decode(&chip8, 0xD015));
 
   TEST_ASSERT_EQUAL_HEX8(0x0, chip8.cpu.v[0xF]);
   TEST_ASSERT_EQUAL_HEX64(0x0000000000000000, chip8.display.vram[3]);
@@ -429,15 +429,15 @@ void op_DXYN_prevents_memory_overread_test(void) {
   chip8.cpu.v[1] = 4;
 
   chip8.cpu.i = MEMORY_SIZE - 5;
-  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_DXYN, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_SUCCESS_VBLANK, c8i_decode(&chip8, 0xD015));
 
   chip8.cpu.i = MEMORY_SIZE - 1;
-  TEST_ASSERT_EQUAL_INT(OP_DXYN_CLIPPED, c8i_decode(&chip8, 0xD015));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_DXYN_OUT_RAM, c8i_decode(&chip8, 0xD015));
 
   chip8.cpu.i = MEMORY_SIZE;
-  chip8.state = RUNNING;
-  chip8.error_code = ERR_NONE;
-  TEST_ASSERT_EQUAL_INT(OP_DXYN_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xD015));
+  chip8.state = CHIP8_STATE_RUNNING;
+  chip8.error_code = CHIP8_ERR_NONE;
+  TEST_ASSERT_EQUAL_INT(OP_ERR_DXYN_OUT_RAM, c8i_decode(&chip8, 0xD015));
 }
 
 void op_DXYN_display_wait_off_test(void) {
@@ -561,7 +561,7 @@ void op_FX33_test(void) {
   TEST_ASSERT_EQUAL_INT(chip8.memory.ram[1002], 7);
 
   chip8.cpu.i = 4094;
-  TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xF533));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_I_OUT_RAM, c8i_decode(&chip8, 0xF533));
 }
 
 void op_FX55_test(void) {
@@ -582,7 +582,7 @@ void op_FX55_test(void) {
 
   chip8_init(&chip8);
   chip8.cpu.i = MEMORY_SIZE - 5;
-  TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xFF55));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_I_OUT_RAM, c8i_decode(&chip8, 0xFF55));
 
 
   chip8_init(&chip8);
@@ -612,7 +612,7 @@ void op_FX65_test(void) {
 
   chip8_init(&chip8);
   chip8.cpu.i = MEMORY_SIZE - 5;
-  TEST_ASSERT_EQUAL_INT(OP_I_OUT_OF_BOUNDS, c8i_decode(&chip8, 0xFF65));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_I_OUT_RAM, c8i_decode(&chip8, 0xFF65));
 
 
   chip8_init(&chip8);
@@ -721,17 +721,17 @@ void op_EXA1_test(void) {
 
 void op_FX0A_test(void) {
   chip8.keyboard.keys = 0;
-  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, c8i_decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_KEY, c8i_decode(&chip8, 0xFA0A));
   TEST_ASSERT_EQUAL_HEX16(ROM_START_ADDR - OPCODE_SIZE, chip8.cpu.pc);
 
   chip8_init(&chip8);
 
   chip8.keyboard.keys = 0xCCCC;
-  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, c8i_decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_KEY, c8i_decode(&chip8, 0xFA0A));
   chip8.cpu.pc += OPCODE_SIZE;
-  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, c8i_decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_KEY, c8i_decode(&chip8, 0xFA0A));
   chip8.cpu.pc += OPCODE_SIZE;
-  TEST_ASSERT_EQUAL_INT(OP_WAIT_FOR_KEY, c8i_decode(&chip8, 0xFA0A));
+  TEST_ASSERT_EQUAL_INT(OP_WAIT_KEY, c8i_decode(&chip8, 0xFA0A));
   TEST_ASSERT_EQUAL_INT(2, chip8.keyboard.last_key);
   TEST_ASSERT_EQUAL_HEX16(ROM_START_ADDR - OPCODE_SIZE, chip8.cpu.pc);
   TEST_ASSERT_EQUAL_INT(0x0, chip8.cpu.v[0xA]);
@@ -764,22 +764,22 @@ void chip8_is_beep_test(void) {
 }
 
 void chip8_send_keyboard_test(void) {
-  chip8.state = WAITING_FOR_INPUT;
+  chip8.state = CHIP8_STATE_WAITING_INPUT;
   uint8_t keyboard[16] = {0};
   keyboard[0] = 1;
   keyboard[7] = 121;
   keyboard[15] = 255;
   chip8_send_keyboard(&chip8, keyboard);
   TEST_ASSERT_EQUAL_HEX(0x8081, chip8.keyboard.keys);
-  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_RUNNING, chip8.state);
 }
 
 void c8i_decode_handles_unknown_opcodes_test(void) {
-  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, c8i_decode(&chip8, 0x5123));
-  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, c8i_decode(&chip8, 0x912F));
-  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, c8i_decode(&chip8, 0x8128));
-  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, c8i_decode(&chip8, 0xE1FF));
-  TEST_ASSERT_EQUAL_INT(OP_UNKNOWN, c8i_decode(&chip8, 0xF111));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_UNKNOWN, c8i_decode(&chip8, 0x5123));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_UNKNOWN, c8i_decode(&chip8, 0x912F));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_UNKNOWN, c8i_decode(&chip8, 0x8128));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_UNKNOWN, c8i_decode(&chip8, 0xE1FF));
+  TEST_ASSERT_EQUAL_INT(OP_ERR_UNKNOWN, c8i_decode(&chip8, 0xF111));
 }
 
 void c8i_fetch_test(void) {
@@ -802,17 +802,17 @@ void c8i_fetch_test(void) {
 void c8i_fetch_prevents_memory_overread_test(void) {
   chip8.cpu.pc = MEMORY_SIZE - 2;
   c8i_fetch(&chip8);
-  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, chip8.error_code);
 
   chip8.cpu.pc = MEMORY_SIZE - 1;
   TEST_ASSERT_EQUAL_UINT16(0x0, c8i_fetch(&chip8));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_PC_OUT_OF_BOUNDS, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_PC_OUT_RAM, chip8.error_code);
 }
 
 void c8i_fetch_preserves_existing_fatal_error_test(void) {
-  chip8.state = FATAL_ERROR;
+  chip8.state = CHIP8_STATE_FATAL;
   chip8.error_code = 99;
   chip8.cpu.pc = MEMORY_SIZE - 1;
 
@@ -841,7 +841,7 @@ void chip8_tick_respects_chip8_state_test(void) {
   chip8_tick(&chip8);
   TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
 
-  chip8.state = FATAL_ERROR;
+  chip8.state = CHIP8_STATE_FATAL;
   chip8_tick(&chip8);
   TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
 
@@ -854,8 +854,8 @@ void chip8_tick_respects_chip8_state_test(void) {
   chip8_tick(&chip8);
 
   TEST_ASSERT_EQUAL_UINT16(pc_copy + 2, chip8.cpu.pc);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_DXYN_MEMORY_CORRUPTION, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_DXYN_CORRUPTION, chip8.error_code);
 }
 
 void chip8_update_framebuffer_test(void) {
@@ -914,30 +914,30 @@ void chip8_load_rom_test(void) {
   uint8_t mock_rom[] = {0x00, 0x0E, 0xA2, 0xA2};
   uint8_t mock_rom_empty[] = {0x00, 0x00, 0x00, 0x00};
   size_t mock_rom_size = sizeof(mock_rom);
-  Chip8Error err = ERR_NONE;
+  Chip8Error err = CHIP8_ERR_NONE;
 
   err = chip8_load_rom(&chip8, mock_rom, mock_rom_size);
 
-  TEST_ASSERT_EQUAL_INT(ERR_NONE, err);
-  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, err);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_RUNNING, chip8.state);
   TEST_ASSERT_EQUAL_MEMORY(mock_rom, &chip8.memory.ram[0x200], mock_rom_size);
 
   chip8_init(&chip8);
 
   err = chip8_load_rom(NULL, mock_rom, mock_rom_size);
-  TEST_ASSERT_EQUAL_INT(ERR_CHIP8_DOES_NOT_EXIST, err);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NOT_FOUND, err);
 
   chip8_init(&chip8);
 
   err = chip8_load_rom(&chip8, NULL, mock_rom_size);
-  TEST_ASSERT_EQUAL_INT(ERR_ROM_NOT_VALID, err);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_ROM_INVALID, err);
   TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
 
   chip8_init(&chip8);
 
   err = chip8_load_rom(&chip8, mock_rom, MEMORY_SIZE - ROM_START_ADDR + 1);
-  TEST_ASSERT_EQUAL_INT(ERR_ROM_TOO_BIG, err);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_ROM_TOO_BIG, err);
   TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
 }
 
@@ -950,25 +950,25 @@ void chip8_crc32_test(void) {
 }
 
 void chip8_get_status_test(void) {
-  chip8.state = FATAL_ERROR;
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8_get_status(&chip8));
+  chip8.state = CHIP8_STATE_FATAL;
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8_get_status(&chip8));
 
   ASSERT_NO_CRASH(chip8_get_status(NULL));
 }
 
 void chip8_get_error_code_test(void) {
-  chip8.error_code = ERR_UNKNOWN_OPCODE;
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN_OPCODE, chip8_get_error_code(&chip8));
+  chip8.error_code = CHIP8_ERR_UNKNOWN_OPCODE;
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN_OPCODE, chip8_get_error_code(&chip8));
 
   ASSERT_NO_CRASH(chip8_get_error_code(NULL));
 }
 
 void chip8_get_error_message_test(void) {
   TEST_ASSERT_NOT_NULL(chip8_get_error_message(999));
-  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_NONE));
-  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_PC_OUT_OF_BOUNDS));
-  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_DXYN_MEMORY_CORRUPTION));
-  TEST_ASSERT_NOT_NULL(chip8_get_error_message(ERR_UNKNOWN_OPCODE));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(CHIP8_ERR_NONE));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(CHIP8_ERR_PC_OUT_RAM));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(CHIP8_ERR_DXYN_CORRUPTION));
+  TEST_ASSERT_NOT_NULL(chip8_get_error_message(CHIP8_ERR_UNKNOWN_OPCODE));
 }
 
 void chip8_get_current_error_message_test(void) {
@@ -979,78 +979,78 @@ void chip8_get_current_error_message_test(void) {
 void c8i_assert_decode_success_test(void) {
   ASSERT_NO_CRASH(c8i_assert_decode_success(NULL, OP_SUCCESS));
 
-  chip8.state = FATAL_ERROR;
+  chip8.state = CHIP8_STATE_FATAL;
   chip8.error_code = 99;
-  c8i_assert_decode_success(&chip8, OP_UNKNOWN);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  c8i_assert_decode_success(&chip8, OP_ERR_UNKNOWN);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(99, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_NONE, c8i_assert_decode_success(&chip8, OP_SUCCESS));
-  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, c8i_assert_decode_success(&chip8, OP_SUCCESS));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_RUNNING, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN_OPCODE, c8i_assert_decode_success(&chip8, OP_UNKNOWN));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN_OPCODE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN_OPCODE, c8i_assert_decode_success(&chip8, OP_ERR_UNKNOWN));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN_OPCODE, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_STACK_UNDERFLOW, c8i_assert_decode_success(&chip8, OP_STACK_UNDERFLOW));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_STACK_UNDERFLOW, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_UNDERFLOW, c8i_assert_decode_success(&chip8, OP_ERR_STACK_UNDERFLOW));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_UNDERFLOW, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, c8i_assert_decode_success(&chip8, OP_STACK_OVERFLOW));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_OVERFLOW, c8i_assert_decode_success(&chip8, OP_ERR_STACK_OVERFLOW));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_OVERFLOW, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, c8i_assert_decode_success(&chip8, OP_I_OUT_OF_BOUNDS));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, c8i_assert_decode_success(&chip8, OP_ERR_I_OUT_RAM));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, c8i_assert_decode_success(&chip8, 99));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, c8i_assert_decode_success(&chip8, 99));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, c8i_assert_decode_success(&chip8, OP_I_OUT_OF_BOUNDS));
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
-  TEST_ASSERT_EQUAL_INT(ERR_I_OUT_OF_BOUNDS, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, c8i_assert_decode_success(&chip8, OP_ERR_I_OUT_RAM));
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, chip8.error_code);
 
-  TEST_ASSERT_EQUAL_INT(10, ERR_LAST);
+  TEST_ASSERT_EQUAL_INT(10, CHIP8_ERR_LAST);
 }
 
 void c8i_panic_test(void) {
-  ASSERT_NO_CRASH(c8i_panic(NULL, ERR_UNKNOWN));
+  ASSERT_NO_CRASH(c8i_panic(NULL, CHIP8_ERR_UNKNOWN));
 
-  c8i_panic(&chip8, ERR_NONE);
-  TEST_ASSERT_EQUAL_INT(ERR_NONE, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(RUNNING, chip8.state);
+  c8i_panic(&chip8, CHIP8_ERR_NONE);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_RUNNING, chip8.state);
 
   chip8_init(&chip8);
   c8i_panic(&chip8, 99);
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
 
   chip8_init(&chip8);
-  c8i_panic(&chip8, ERR_STACK_UNDERFLOW);
-  TEST_ASSERT_EQUAL_INT(ERR_STACK_UNDERFLOW, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  c8i_panic(&chip8, CHIP8_ERR_STACK_UNDERFLOW);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_UNDERFLOW, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
 
   chip8_init(&chip8);
-  chip8.error_code = ERR_STACK_OVERFLOW;
-  chip8.state = FATAL_ERROR;
-  c8i_panic(&chip8, ERR_STACK_UNDERFLOW);
-  TEST_ASSERT_EQUAL_INT(ERR_STACK_OVERFLOW, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  chip8.error_code = CHIP8_ERR_STACK_OVERFLOW;
+  chip8.state = CHIP8_STATE_FATAL;
+  c8i_panic(&chip8, CHIP8_ERR_STACK_UNDERFLOW);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_OVERFLOW, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
 
   chip8_init(&chip8);
   c8i_panic(&chip8, -2);
-  TEST_ASSERT_EQUAL_INT(ERR_UNKNOWN, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, chip8.error_code);
+  TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
 }
 
 void chip8_set_seed_test(void) {
@@ -1063,19 +1063,19 @@ void chip8_set_seed_test(void) {
 void chip8_should_tick_test(void) {
   ASSERT_NO_CRASH(chip8_should_tick(NULL));
 
-  chip8.state = RUNNING,
+  chip8.state = CHIP8_STATE_RUNNING,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
 
-  chip8.state = PAUSED,
+  chip8.state = CHIP8_STATE_PAUSED,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
 
-  chip8.state = WAITING_FOR_INPUT,
+  chip8.state = CHIP8_STATE_WAITING_INPUT,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
 
-  chip8.state = STOPPED,
+  chip8.state = CHIP8_STATE_STOPPED,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
 
-  chip8.state = FATAL_ERROR,
+  chip8.state = CHIP8_STATE_FATAL,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
 
   chip8.state = 99,
@@ -1085,19 +1085,19 @@ void chip8_should_tick_test(void) {
 void chip8_should_terminate_test(void) {
   ASSERT_NO_CRASH(chip8_should_terminate(NULL));
 
-  chip8.state = RUNNING,
+  chip8.state = CHIP8_STATE_RUNNING,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
-  chip8.state = PAUSED,
+  chip8.state = CHIP8_STATE_PAUSED,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
-  chip8.state = WAITING_FOR_INPUT,
+  chip8.state = CHIP8_STATE_WAITING_INPUT,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
-  chip8.state = STOPPED,
+  chip8.state = CHIP8_STATE_STOPPED,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
-  chip8.state = FATAL_ERROR,
+  chip8.state = CHIP8_STATE_FATAL,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_terminate(&chip8));
 
   chip8.state = 99,
