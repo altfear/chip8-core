@@ -7,7 +7,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_compile_options(-Wall -Wextra -Wpedantic)
 
-find_package(ZLIB REQUIRED)
 find_package(raylib REQUIRED)
 
 find_path(UNITY_INCLUDE_DIR NAMES unity.h PATH_SUFFIXES unity)
@@ -20,7 +19,6 @@ add_library(chip8_lib STATIC
     src/error.c
 )
 target_include_directories(chip8_lib PUBLIC include)
-target_link_libraries(chip8_lib PRIVATE ZLIB::ZLIB)
 
 add_executable(chip8 src/ray_host.c)
 target_link_libraries(chip8 PRIVATE chip8_lib)

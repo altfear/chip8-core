@@ -84,9 +84,7 @@ void chip8_decrease_timers(Chip8* chip8);
 // memory.c
 Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size);
 
-bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash);
-
-uint32_t chip8_get_rom_crc32(const Chip8 *chip8);
+uint32_t chip8_crc32(const uint8_t *data, size_t data_size);
 
 // error.c
 

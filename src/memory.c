@@ -4,10 +4,10 @@
 #include "chip8/font.h"
 #include "chip8/types.h"
 #include <assert.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <zlib.h>
 
 Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size) {
   if (chip8 == NULL) {
@@ -29,14 +29,30 @@ Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size)
   return ERR_NONE;
 }
 
-bool chip8_verify_rom_crc32(const Chip8 *chip8, uint32_t crc32_hash) {
-  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)chip8->memory.ram + ROM_START_ADDR, (uInt)chip8->memory.rom_size);
-  return calculated_hash == crc32_hash;
-}
+uint32_t chip8_crc32(const uint8_t *data, size_t data_size) {
 
-uint32_t chip8_get_rom_crc32(const Chip8 *chip8) {
-  uint32_t calculated_hash = (uint32_t)crc32(0L, (const Bytef *)chip8->memory.ram + ROM_START_ADDR, (uInt)chip8->memory.rom_size);
-  return calculated_hash;
+  if (data == NULL || data_size == 0) {
+    return 0;
+  }
+
+  uint32_t crc32_nibble_table[16] = {
+    0x00000000, 0x1DB71064, 0x3B6E20C8, 0x26D930AC,
+    0x76DC4190, 0x6B6B51F4, 0x4DB26158, 0x5005713C,
+    0xEDB88320, 0xF00F9344, 0xD6D6A3E8, 0xCB61B38C,
+    0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C
+  };
+
+  uint32_t crc = 0xFFFFFFFF;
+  uint8_t index = 0;
+
+  for (size_t i = 0; i < data_size; i++) {
+    index = (crc ^ data[i]) & 0x0F;
+    crc = (crc >> 4) ^ crc32_nibble_table[index];
+    index = (crc ^ (data[i] >> 4)) & 0x0F;
+    crc = (crc >> 4) ^ crc32_nibble_table[index];
+  }
+
+  return ~crc;
 }
 
 bool c8i_init_memory(Chip8Memory *memory) {

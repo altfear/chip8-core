@@ -8,6 +8,7 @@
 #include "chip8/chip8.h"
 #include "chip8/cpu.h"
 #include "chip8/error.h"
+#include "chip8/memory.h"
 #include "chip8/types.h"
 #include "unity_internals.h"
 
@@ -944,12 +945,12 @@ void chip8_load_rom_test(void) {
   TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
 }
 
-void chip8_verify_rom_crc32_test(void) {
-  TEST_IGNORE();
-}
+void chip8_crc32_test(void) {
+  ASSERT_NO_CRASH(chip8_crc32(NULL, 0));
 
-void chip8_get_rom_crc32_test(void) {
-  TEST_IGNORE();
+  uint8_t test_data[] = "123456789";
+  uint32_t hash = chip8_crc32(test_data, sizeof(test_data) - 1);
+  TEST_ASSERT_EQUAL_HEX32(0xCBF43926, hash);
 }
 
 void chip8_get_status_test(void) {
@@ -1269,8 +1270,8 @@ int main(int argc, char *argv[]) {
   RUN_TEST(chip8_is_framebuffer_dirty_test);
 
   RUN_TEST(chip8_load_rom_test);
-  RUN_TEST(chip8_verify_rom_crc32_test);
-  RUN_TEST(chip8_get_rom_crc32_test);
+  RUN_TEST(chip8_crc32_test);
+
 
   RUN_TEST(chip8_get_status_test);
   RUN_TEST(chip8_get_error_code_test);
