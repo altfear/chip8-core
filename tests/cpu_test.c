@@ -932,16 +932,12 @@ void chip8_load_rom_test(void) {
 
   err = chip8_load_rom(&chip8, NULL, mock_rom_size);
   TEST_ASSERT_EQUAL_INT(ERR_ROM_NOT_VALID, err);
-  TEST_ASSERT_EQUAL_INT(ERR_ROM_NOT_VALID, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
   TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
 
   chip8_init(&chip8);
 
   err = chip8_load_rom(&chip8, mock_rom, MEMORY_SIZE - ROM_START_ADDR + 1);
   TEST_ASSERT_EQUAL_INT(ERR_ROM_TOO_BIG, err);
-  TEST_ASSERT_EQUAL_INT(ERR_ROM_TOO_BIG, chip8.error_code);
-  TEST_ASSERT_EQUAL_INT(FATAL_ERROR, chip8.state);
   TEST_ASSERT_EQUAL_MEMORY(mock_rom_empty, &chip8.memory.ram[0x200], mock_rom_size);
 }
 

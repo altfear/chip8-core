@@ -33,12 +33,10 @@ Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size)
   }
 
   if (rom_ptr == NULL || rom_size == 0) {
-    c8i_panic(chip8, ERR_ROM_NOT_VALID);
     return ERR_ROM_NOT_VALID;
   }
 
   if (rom_size > MEMORY_SIZE - ROM_START_ADDR) {
-    c8i_panic(chip8, ERR_ROM_TOO_BIG);
     return ERR_ROM_TOO_BIG;
   }
 
