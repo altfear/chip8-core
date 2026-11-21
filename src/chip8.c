@@ -7,9 +7,7 @@
 
 
 Chip8* chip8_init(Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return NULL;
-  }
+  if (chip8 == NULL) { return NULL; }
 
   memset(chip8, 0, sizeof(Chip8));
   c8i_init_memory(&chip8->memory);
@@ -24,25 +22,21 @@ Chip8* chip8_init(Chip8 *chip8) {
 
 Chip8* chip8_create(void) {
   Chip8 *chip8 = calloc(1, sizeof(Chip8));
-
-  if (chip8 == NULL) {
-    return NULL;
-  }
+  if (chip8 == NULL) { return NULL; }
 
   chip8_init(chip8);
-
   return chip8;
 }
 
 bool chip8_set_seed(Chip8 *chip8, uint32_t seed) {
-  if (chip8 == NULL) return false;
-  if (seed == 0) return false;
+  if (chip8 == NULL) { return false; }
+  if (seed == 0) { return false; }
   chip8->cpu.seed = seed;
   return true;
 }
 
 void chip8_tick(Chip8 *chip8) {
-  if (chip8 == NULL) return;
+  if (chip8 == NULL) { return; }
 
   uint16_t op = 0;
   if (chip8->state == CHIP8_STATE_RUNNING) {
@@ -70,9 +64,7 @@ void chip8_tick(Chip8 *chip8) {
 
 
 const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return NULL;
-  }
+  if (chip8 == NULL) { return NULL; }
 
   if (!chip8->display.framebuffer_is_dirty) {
     return &chip8->display.framebuffer;
@@ -96,22 +88,17 @@ const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
 }
 
 bool chip8_is_framebuffer_dirty(const Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return false;
-  }
-
+  if (chip8 == NULL) { return false; }
   return chip8->display.framebuffer_is_dirty;
 }
 
 void chip8_destroy(Chip8 *chip8) {
-  if (chip8 == NULL) return;
+  if (chip8 == NULL) { return; }
   free(chip8);
 }
 
 void chip8_timers_tick(Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return;
-  }
+  if (chip8 == NULL) { return; }
   chip8_decrease_timers(chip8);
 
   if (chip8->state == CHIP8_STATE_WAITING_NEXT_FRAME) {
@@ -120,14 +107,12 @@ void chip8_timers_tick(Chip8 *chip8) {
 }
 
 bool chip8_is_beep(const Chip8 *chip8) {
-  if (chip8 == NULL) return false;
+  if (chip8 == NULL) { return false; }
   return chip8->cpu.sound_timer > 0;
 }
 
 void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]) {
-  if (chip8 == NULL) {
-    return;
-  }
+  if (chip8 == NULL) { return; }
 
   chip8->keyboard.keys = 0;
   for (int i = 0; i < KEYBOARD_SIZE; i++) {
@@ -150,9 +135,7 @@ Chip8State chip8_get_status(const Chip8 *chip8) {
 }
 
 bool chip8_should_tick(const Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return false;
-  }
+  if (chip8 == NULL) { return false; }
 
   switch (chip8->state) {
     case CHIP8_STATE_RUNNING:
@@ -168,9 +151,7 @@ bool chip8_should_tick(const Chip8 *chip8) {
 }
 
 bool chip8_should_terminate(const Chip8 *chip8) {
-  if (chip8 == NULL) {
-    return true;
-  }
+  if (chip8 == NULL) { return true; }
 
   switch (chip8->state) {
     case CHIP8_STATE_RUNNING:
@@ -187,9 +168,8 @@ bool chip8_should_terminate(const Chip8 *chip8) {
 }
 
 void chip8_set_quirks(Chip8 *chip8, uint8_t mask) {
-  if (chip8 == NULL) {
-    return;
-  }
+  if (chip8 == NULL) { return; }
+
   chip8->quirks.vf_reset = (mask & CHIP8_QUIRK_VF_RESET) ? 1 : 0;
   chip8->quirks.memory = (mask & CHIP8_QUIRK_MEMORY) ? 1 : 0;
   chip8->quirks.display_wait = (mask & CHIP8_QUIRK_DISPLAY_WAIT) ? 1 : 0;

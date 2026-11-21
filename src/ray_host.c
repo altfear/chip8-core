@@ -19,7 +19,7 @@ int main(int argc, char *argv[]) {
 
   int bytes_read = 0;
   uint8_t *rom_buffer = LoadFileData(argv[1], &bytes_read);
-  if (!rom_buffer) return 1;
+  if (!rom_buffer) { return 1; }
   chip8_load_rom(chip8, rom_buffer, (size_t)bytes_read);
   UnloadFileData(rom_buffer);
 
@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < 16; i++) keys[i] = IsKeyDown(chip8_keymap[i]) ? 1 : 0;
     chip8_send_keyboard(chip8, keys);
 
-    if (!IsSoundPlaying(beep_sound) && chip8_is_beep(chip8)) PlaySound(beep_sound);
+    if (!IsSoundPlaying(beep_sound) && chip8_is_beep(chip8)) { PlaySound(beep_sound); }
 
     if (chip8_should_tick(chip8)) {
       for (int i = 0; i < TICKS_PER_FRAME; i++) chip8_tick(chip8);
