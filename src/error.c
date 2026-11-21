@@ -1,4 +1,3 @@
-#include "chip8/error.h"
 #include "chip8/chip8.h"
 #include "chip8/types.h"
 

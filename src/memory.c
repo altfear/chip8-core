@@ -1,12 +1,12 @@
-#include "chip8/memory.h"
-#include "chip8/chip8.h"
-#include "chip8/error.h"
-#include "chip8/types.h"
 #include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+
+#include "chip8/chip8.h"
+#include "chip8/types.h"
+
 
 static const unsigned char font[80] = {
   0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -26,6 +26,7 @@ static const unsigned char font[80] = {
   0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
   0xF0, 0x80, 0xF0, 0x80, 0x80  // F
 };
+
 
 Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size) {
   if (chip8 == NULL) {

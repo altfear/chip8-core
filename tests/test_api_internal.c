@@ -1,7 +1,6 @@
 #include <unity.h>
 
-#include "chip8/error.h"
-#include "chip8/cpu.h"
+#include "chip8/chip8_internal.h"
 #include "test_helpers.h"
 
 

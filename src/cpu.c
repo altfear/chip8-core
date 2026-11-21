@@ -1,9 +1,10 @@
-#include "chip8/cpu.h"
-#include "chip8/chip8.h"
-#include "chip8/error.h"
-#include "chip8/types.h"
 #include <stdint.h>
 #include <string.h>
+
+#include "chip8/chip8.h"
+#include "chip8/chip8_internal.h"
+#include "chip8/types.h"
+
 
 static decode_result decode_DXYN(Chip8* chip8, uint16_t op);
 static decode_result decode_8XYN(Chip8* chip8, uint16_t op);
