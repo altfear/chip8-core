@@ -67,6 +67,7 @@ int main(int argc, char *argv[]) {
 
   UnloadTexture(framebuffer_texture);
   UnloadSound(beep_sound);
+  CloseAudioDevice();
   CloseWindow();
 
   int exit_code = 0;
