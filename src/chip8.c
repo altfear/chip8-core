@@ -70,8 +70,8 @@ const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
 
   uint64_t mask;
 
-  for (int y = 0; y <= 31; y++) {
-    for (int x = 0; x <= 63; x++) {
+  for (int y = 0; y < FRAMEBUFFER_HEIGHT; y++) {
+    for (int x = 0; x < FRAMEBUFFER_WIDTH; x++) {
       mask = (1ULL << 63) >> x;
       if (chip8->display.vram[y] & mask) {
         chip8->display.framebuffer[y][x] = 255;
