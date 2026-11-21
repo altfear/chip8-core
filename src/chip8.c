@@ -63,7 +63,7 @@ void chip8_tick(Chip8 *chip8) {
 }
 
 
-const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8) {
+framebuffer_t *chip8_update_framebuffer(Chip8 *chip8) {
   if (chip8 == NULL) { return NULL; }
 
   if (!chip8->display.framebuffer_is_dirty) {

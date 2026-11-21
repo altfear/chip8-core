@@ -56,7 +56,7 @@ bool chip8_set_seed(Chip8 *chip8, uint32_t seed);
 
 void chip8_tick(Chip8 *chip8);
 
-const framebuffer_t* chip8_update_framebuffer(Chip8 *chip8);
+framebuffer_t *chip8_update_framebuffer(Chip8 *chip8);
 
 bool chip8_is_framebuffer_dirty(const Chip8 *chip8);
 

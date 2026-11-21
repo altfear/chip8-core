@@ -21,7 +21,7 @@ void ibm_logo_test(void) {
     chip8_tick(&chip8);
   }
 
-  const framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+  framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
 
   uint8_t fb_test_dump[2048];
   FILE* f = fopen("./tests/dumps/fb_ibm_logo.dump", "rb");
@@ -50,7 +50,7 @@ void corax_plus_test(void) {
     chip8_tick(&chip8);
   }
 
-  const framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+  framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
 
   uint8_t fb_test_dump[2048];
   FILE* f = fopen("./tests/dumps/fb_corax+.dump", "rb");
@@ -78,7 +78,7 @@ void flags_test(void) {
     chip8_tick(&chip8);
   }
 
-  const framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+  framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
 
   uint8_t fb_test_dump[2048];
   FILE* f = fopen("./tests/dumps/fb_flags.dump", "rb");
