@@ -78,9 +78,6 @@ bool chip8_should_terminate(const Chip8 *chip8);
 
 void chip8_set_quirks(Chip8 *chip8, uint8_t mask);
 
-// cpu.c
-void chip8_decrease_timers(Chip8* chip8);
-
 // memory.c
 Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size);
 

@@ -133,6 +133,23 @@ void c8i_panic_test(void) {
 }
 
 
+void c8i_decrease_timers_test(void) {
+  ASSERT_NO_CRASH(c8i_decrease_timers(&chip8));
+
+  chip8.cpu.sound_timer = 200;
+  chip8.cpu.delay_timer = 100;
+  c8i_decrease_timers(&chip8);
+  TEST_ASSERT_EQUAL_INT(199, chip8.cpu.sound_timer);
+  TEST_ASSERT_EQUAL_INT(99, chip8.cpu.delay_timer);
+
+  chip8_init(&chip8);
+
+  c8i_decrease_timers(&chip8);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.sound_timer);
+  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.delay_timer);
+}
+
+
 void test_api_internal_run(void) {
   RUN_TEST(c8i_decode_handles_unknown_opcodes_test);
   RUN_TEST(c8i_fetch_test);
@@ -140,4 +157,5 @@ void test_api_internal_run(void) {
   RUN_TEST(c8i_fetch_preserves_existing_fatal_error_test);
   RUN_TEST(c8i_handle_decode_error_test);
   RUN_TEST(c8i_panic_test);
+  RUN_TEST(c8i_decrease_timers_test);
 }

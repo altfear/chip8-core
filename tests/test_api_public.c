@@ -134,23 +134,6 @@ void chip8_crc32_test(void) {
   TEST_ASSERT_EQUAL_HEX32(0xCBF43926, hash);
 }
 
-
-void chip8_decrease_timers_test(void) {
-  ASSERT_NO_CRASH(chip8_decrease_timers(&chip8));
-
-  chip8.cpu.sound_timer = 200;
-  chip8.cpu.delay_timer = 100;
-  chip8_decrease_timers(&chip8);
-  TEST_ASSERT_EQUAL_INT(199, chip8.cpu.sound_timer);
-  TEST_ASSERT_EQUAL_INT(99, chip8.cpu.delay_timer);
-
-  chip8_init(&chip8);
-
-  chip8_decrease_timers(&chip8);
-  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.sound_timer);
-  TEST_ASSERT_EQUAL_INT(0, chip8.cpu.delay_timer);
-}
-
 void chip8_is_beep_test(void) {
   ASSERT_NO_CRASH(chip8_is_beep(NULL));
   TEST_ASSERT_EQUAL_INT(0, chip8_is_beep(&chip8));
@@ -270,7 +253,6 @@ void test_api_public_run(void) {
 
   RUN_TEST(chip8_load_rom_test);
   RUN_TEST(chip8_crc32_test);
-  RUN_TEST(chip8_decrease_timers_test);
   RUN_TEST(chip8_is_beep_test);
   RUN_TEST(chip8_send_keyboard_test);
   RUN_TEST(chip8_get_status_test);

@@ -99,7 +99,7 @@ void chip8_destroy(Chip8 *chip8) {
 
 void chip8_timers_tick(Chip8 *chip8) {
   if (chip8 == NULL) { return; }
-  chip8_decrease_timers(chip8);
+  c8i_decrease_timers(chip8);
 
   if (chip8->state == CHIP8_STATE_WAITING_NEXT_FRAME) {
     chip8->state = CHIP8_STATE_RUNNING;
