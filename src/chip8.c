@@ -95,7 +95,7 @@ bool chip8_is_framebuffer_dirty(const Chip8 *chip8) {
 
 void chip8_destroy(Chip8 *chip8) {
   if (chip8 == NULL) return;
-  free(NULL);
+  free(chip8);
 }
 
 void chip8_timers_tick(Chip8 *chip8) {
