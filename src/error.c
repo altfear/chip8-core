@@ -26,7 +26,7 @@ void c8i_panic(Chip8 *chip8, Chip8Error error_code) {
   }
 }
 
-Chip8Error c8i_assert_decode_success(Chip8 *chip8, decode_result d_result) {
+Chip8Error c8i_handle_decode_error(Chip8 *chip8, decode_result d_result) {
 
   if (chip8 == NULL) {
     return CHIP8_ERR_NOT_FOUND;
@@ -38,14 +38,8 @@ Chip8Error c8i_assert_decode_success(Chip8 *chip8, decode_result d_result) {
 
   switch (d_result) {
     case OP_SUCCESS:
-      return CHIP8_ERR_NONE;
-
     case OP_SUCCESS_VBLANK:
-      chip8->state = CHIP8_STATE_WAITING_NEXT_FRAME;
-      return CHIP8_ERR_NONE;
-
     case OP_WAIT_KEY:
-      chip8->state = CHIP8_STATE_WAITING_INPUT;
       return CHIP8_ERR_NONE;
 
     case OP_ERR_UNKNOWN:

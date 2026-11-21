@@ -54,47 +54,47 @@ void c8i_fetch_preserves_existing_fatal_error_test(void) {
 }
 
 
-void c8i_assert_decode_success_test(void) {
-  ASSERT_NO_CRASH(c8i_assert_decode_success(NULL, OP_SUCCESS));
+void c8i_handle_decode_error_test(void) {
+  ASSERT_NO_CRASH(c8i_handle_decode_error(NULL, OP_SUCCESS));
 
   chip8.state = CHIP8_STATE_FATAL;
   chip8.error_code = 99;
-  c8i_assert_decode_success(&chip8, OP_ERR_UNKNOWN);
+  c8i_handle_decode_error(&chip8, OP_ERR_UNKNOWN);
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(99, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, c8i_assert_decode_success(&chip8, OP_SUCCESS));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, c8i_handle_decode_error(&chip8, OP_SUCCESS));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_RUNNING, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_NONE, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN_OPCODE, c8i_assert_decode_success(&chip8, OP_ERR_UNKNOWN));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN_OPCODE, c8i_handle_decode_error(&chip8, OP_ERR_UNKNOWN));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN_OPCODE, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_UNDERFLOW, c8i_assert_decode_success(&chip8, OP_ERR_STACK_UNDERFLOW));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_UNDERFLOW, c8i_handle_decode_error(&chip8, OP_ERR_STACK_UNDERFLOW));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_UNDERFLOW, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_OVERFLOW, c8i_assert_decode_success(&chip8, OP_ERR_STACK_OVERFLOW));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_OVERFLOW, c8i_handle_decode_error(&chip8, OP_ERR_STACK_OVERFLOW));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_STACK_OVERFLOW, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, c8i_assert_decode_success(&chip8, OP_ERR_I_OUT_RAM));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, c8i_handle_decode_error(&chip8, OP_ERR_I_OUT_RAM));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, c8i_assert_decode_success(&chip8, 99));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, c8i_handle_decode_error(&chip8, 99));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_UNKNOWN, chip8.error_code);
 
   chip8_init(&chip8);
-  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, c8i_assert_decode_success(&chip8, OP_ERR_I_OUT_RAM));
+  TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, c8i_handle_decode_error(&chip8, OP_ERR_I_OUT_RAM));
   TEST_ASSERT_EQUAL_INT(CHIP8_STATE_FATAL, chip8.state);
   TEST_ASSERT_EQUAL_INT(CHIP8_ERR_I_OUT_RAM, chip8.error_code);
 
@@ -138,6 +138,6 @@ void test_api_internal_run(void) {
   RUN_TEST(c8i_fetch_test);
   RUN_TEST(c8i_fetch_prevents_memory_overread_test);
   RUN_TEST(c8i_fetch_preserves_existing_fatal_error_test);
-  RUN_TEST(c8i_assert_decode_success_test);
+  RUN_TEST(c8i_handle_decode_error_test);
   RUN_TEST(c8i_panic_test);
 }

@@ -50,7 +50,21 @@ void chip8_tick(Chip8 *chip8) {
   }
 
   if (chip8->state == CHIP8_STATE_RUNNING) {
-    c8i_assert_decode_success(chip8, c8i_decode(chip8, op));
+    decode_result res = c8i_decode(chip8, op);
+
+    switch (res) {
+      case OP_SUCCESS:
+        break;
+      case OP_SUCCESS_VBLANK:
+        chip8->state = CHIP8_STATE_WAITING_NEXT_FRAME;
+        break;
+      case OP_WAIT_KEY:
+        chip8->state = CHIP8_STATE_WAITING_INPUT;
+        break;
+      default:
+        c8i_handle_decode_error(chip8, res);
+        break;
+    }
   }
 }
 
