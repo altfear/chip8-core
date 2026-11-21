@@ -10,18 +10,19 @@
 #define FPS 60
 
 int main(int argc, char *argv[]) {
-  if (argc < 2) {
-    fprintf(stderr, "Rom path is not specified\n");
-    return 1;
-  }
-
-  Chip8* chip8 = chip8_create();
+  if (argc < 2) { fprintf(stderr, "No ROM path\n"); return 1; }
 
   int bytes_read = 0;
   uint8_t *rom_buffer = LoadFileData(argv[1], &bytes_read);
-  if (!rom_buffer) { return 1; }
-  chip8_load_rom(chip8, rom_buffer, (size_t)bytes_read);
+  if (!rom_buffer) { fprintf(stderr, "Failed to load rom\n"); return 1; }
+
+  Chip8* chip8 = chip8_create();
+  Chip8Error err = chip8_load_rom(chip8, rom_buffer, (size_t)bytes_read);
   UnloadFileData(rom_buffer);
+  if (err) {
+    fprintf(stderr, "%s\n", chip8_get_error_message(err));
+    chip8_destroy(chip8); return 1;
+  }
 
   InitWindow(FRAMEBUFFER_WIDTH * SCALE, FRAMEBUFFER_HEIGHT * SCALE, "ray_host");
   SetTargetFPS(FPS);
