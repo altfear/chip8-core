@@ -235,8 +235,7 @@ void chip8_should_terminate_test(void) {
 void chip8_set_quirks_test(void) {
   ASSERT_NO_CRASH(chip8_set_quirks(NULL, 1));
 
-  chip8_set_quirks(&chip8, 0x38);
-  TEST_ASSERT_EQUAL_INT(1, chip8.quirks.clipping);
+  chip8_set_quirks(&chip8, CHIP8_QUIRK_SHIFTING | CHIP8_QUIRK_JUMPING);
   TEST_ASSERT_EQUAL_INT(1, chip8.quirks.shifting);
   TEST_ASSERT_EQUAL_INT(1, chip8.quirks.jumping);
 }

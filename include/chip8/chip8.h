@@ -34,15 +34,18 @@ typedef enum {
 } Chip8State;
 
 typedef enum {
-  CHIP8_QUIRK_VF_RESET = 1 << 0,
-  CHIP8_QUIRK_MEMORY = 1 << 1,
+  CHIP8_QUIRK_VF_RESET     = 1 << 0,
+  CHIP8_QUIRK_MEMORY       = 1 << 1,
   CHIP8_QUIRK_DISPLAY_WAIT = 1 << 2,
-  CHIP8_QUIRK_CLIPPING = 1 << 3,
-  CHIP8_QUIRK_SHIFTING = 1 << 4,
-  CHIP8_QUIRK_JUMPING = 1 << 5,
+  CHIP8_QUIRK_SHIFTING     = 1 << 3,
+  CHIP8_QUIRK_JUMPING      = 1 << 4,
 
-  CHIP8_PRESET_CLASSIC = 0xF,
-  CHIP8_PRESET_MODERN = 0x38,
+  CHIP8_PRESET_CLASSIC     = CHIP8_QUIRK_VF_RESET |
+                             CHIP8_QUIRK_MEMORY   |
+                             CHIP8_QUIRK_DISPLAY_WAIT,
+
+  CHIP8_PRESET_MODERN      = CHIP8_QUIRK_SHIFTING |
+                             CHIP8_QUIRK_JUMPING,
 } Chip8QuirksFlags;
 
 typedef uint8_t framebuffer_t[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];

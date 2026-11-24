@@ -173,7 +173,6 @@ void chip8_set_quirks(Chip8 *chip8, uint8_t mask) {
   chip8->quirks.vf_reset = (mask & CHIP8_QUIRK_VF_RESET) ? 1 : 0;
   chip8->quirks.memory = (mask & CHIP8_QUIRK_MEMORY) ? 1 : 0;
   chip8->quirks.display_wait = (mask & CHIP8_QUIRK_DISPLAY_WAIT) ? 1 : 0;
-  chip8->quirks.clipping = (mask & CHIP8_QUIRK_CLIPPING) ? 1 : 0;
   chip8->quirks.shifting = (mask & CHIP8_QUIRK_SHIFTING) ? 1 : 0;
   chip8->quirks.jumping = (mask & CHIP8_QUIRK_JUMPING) ? 1 : 0;
 }
