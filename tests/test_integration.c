@@ -21,7 +21,7 @@ void ibm_logo_test(void) {
     chip8_tick(&chip8);
   }
 
-  framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+  chip8_framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
 
   uint8_t fb_test_dump[2048];
   FILE* f = fopen("./tests/dumps/fb_ibm_logo.dump", "rb");
@@ -29,7 +29,7 @@ void ibm_logo_test(void) {
   fread(fb_test_dump, 1, 2048, f);
   fclose(f);
 
-  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(framebuffer_t));
+  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(chip8_framebuffer_t));
 }
 
 
@@ -50,7 +50,7 @@ void corax_plus_test(void) {
     chip8_tick(&chip8);
   }
 
-  framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+  chip8_framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
 
   uint8_t fb_test_dump[2048];
   FILE* f = fopen("./tests/dumps/fb_corax+.dump", "rb");
@@ -58,7 +58,7 @@ void corax_plus_test(void) {
   fread(fb_test_dump, 1, 2048, f);
   fclose(f);
 
-  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(framebuffer_t));
+  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(chip8_framebuffer_t));
 }
 
 
@@ -78,7 +78,7 @@ void flags_test(void) {
     chip8_tick(&chip8);
   }
 
-  framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
+  chip8_framebuffer_t* fb_from_core = chip8_update_framebuffer(&chip8);
 
   uint8_t fb_test_dump[2048];
   FILE* f = fopen("./tests/dumps/fb_flags.dump", "rb");
@@ -86,7 +86,7 @@ void flags_test(void) {
   fread(fb_test_dump, 1, 2048, f);
   fclose(f);
 
-  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(framebuffer_t));
+  TEST_ASSERT_EQUAL_MEMORY(fb_test_dump, fb_from_core, sizeof(chip8_framebuffer_t));
 }
 
 

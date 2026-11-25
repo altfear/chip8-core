@@ -78,7 +78,7 @@ void chip8_update_framebuffer_respects_is_dirty_flag_test(void) {
   chip8.display.vram[31] = 0x8000000100000001;
 
   memset(chip8.display.framebuffer, 0, sizeof(chip8.display.framebuffer));
-  framebuffer_t empty_buffer = {0};
+  chip8_framebuffer_t empty_buffer = {0};
   chip8.display.framebuffer_is_dirty = 0;
 
   chip8_update_framebuffer(&chip8);
