@@ -1,11 +1,15 @@
 BUILD_DIR := build
 
-.PHONY: all raylib test clean help _reset
+.PHONY: all raylib ncurses test clean help _reset
 
 all: raylib
 
 raylib: _reset
 	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_HOST_RAYLIB=ON
+	cmake --build $(BUILD_DIR)
+
+ncurses: _reset
+	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_HOST_NCURSES=ON
 	cmake --build $(BUILD_DIR)
 
 test: _reset
@@ -25,5 +29,6 @@ help:
 	@echo "Available commands:"
 	@echo "  make all      - build the default host (Raylib)"
 	@echo "  make raylib   - build the Raylib host"
+	@echo "  make ncurses  - build the terminal host with ncurses"
 	@echo "  make test     - build and run unit tests"
 	@echo "  make clean    - remove the $(BUILD_DIR) directory"

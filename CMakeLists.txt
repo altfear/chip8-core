@@ -9,6 +9,7 @@ set(CHIP8_COMPILE_FLAGS -Wall -Wextra -Wpedantic)
 
 option(CHIP8_BUILD_TESTS "Build unit tests with Unity" OFF)
 option(CHIP8_BUILD_HOST_RAYLIB "Build raylib host" OFF)
+option(CHIP8_BUILD_HOST_NCURSES "Build ncurses host" OFF)
 
 add_library(chip8_lib STATIC
     src/memory.c
@@ -28,6 +29,13 @@ if(CHIP8_BUILD_HOST_RAYLIB)
   target_compile_options(chip8_raylib PRIVATE ${CHIP8_COMPILE_FLAGS})
 endif()
 
+if(CHIP8_BUILD_HOST_NCURSES)
+  find_package(Curses REQUIRED)
+  add_executable(chip8_ncurses examples/ncurses/ncurses_host.c)
+  target_include_directories(chip8_ncurses PRIVATE ${CURSES_INCLUDE_DIRS})
+  target_link_libraries(chip8_ncurses PRIVATE chip8_lib ${CURSES_LIBRARIES})
+  target_compile_options(chip8_ncurses PRIVATE ${CHIP8_COMPILE_FLAGS})
+endif()
 
 
 if(CHIP8_BUILD_TESTS)
