@@ -1,5 +1,5 @@
-#ifndef TYPES_H
-#define TYPES_H
+#ifndef CHIP8_TYPES_H
+#define CHIP8_TYPES_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -12,8 +12,8 @@
 #define OPCODE_SIZE 2
 #define DEFAULT_SEED 0xDEADBEEFu
 
-#define KEYBOARD_SIZE 16
-#define NOT_A_KEY 16
+#define KEYBOARD_SIZE CHIP8_KEYS
+#define NOT_A_KEY CHIP8_KEYS
 
 #define MEMORY_SIZE 4096
 #define ROM_START_ADDR 0x200
@@ -25,8 +25,7 @@
 #define FONT_GLYPH_WIDTH 4
 #define FONT_GLYPH_HEIGHT 5
 
-#define VRAM_SIZE 32
-#define FRAMEBUFFER_SIZE (FRAMEBUFFER_WIDTH * FRAMEBUFFER_HEIGHT)
+#define VRAM_SIZE CHIP8_HEIGHT
 
 typedef struct {
   uint32_t seed;
@@ -46,7 +45,7 @@ typedef struct {
 
 typedef struct {
   uint64_t vram[VRAM_SIZE];
-  uint8_t framebuffer[FRAMEBUFFER_HEIGHT][FRAMEBUFFER_WIDTH];
+  uint8_t framebuffer[CHIP8_HEIGHT][CHIP8_WIDTH];
   bool framebuffer_is_dirty;
 } Chip8Display;
 
