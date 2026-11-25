@@ -1,14 +1,29 @@
-.PHONY: all test clean rebuild
+BUILD_DIR := build
 
-all:
-	cmake -B build -S .
-	cmake --build build
+.PHONY: all raylib test clean help _reset
 
-test: all
-	cmake --build build --target test
+all: raylib
+
+raylib: _reset
+	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_HOST_RAYLIB=ON
+	cmake --build $(BUILD_DIR)
+
+test: _reset
+	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_TESTS=ON
+	cmake --build $(BUILD_DIR)
+	./$(BUILD_DIR)/all_tests
 
 clean:
-	rm -rf build
+	rm -rf $(BUILD_DIR)
 
-rebuild: clean all
+# Internal target: clears cached CHIP8_BUILD_* options from CMakeCache.txt
+# so previous build flags don't bleed into the next target
+_reset:
+	@if [ -d "$(BUILD_DIR)" ]; then cmake -B $(BUILD_DIR) -U "CHIP8_BUILD_*" > /dev/null; fi
 
+help:
+	@echo "Available commands:"
+	@echo "  make all      - build the default host (Raylib)"
+	@echo "  make raylib   - build the Raylib host"
+	@echo "  make test     - build and run unit tests"
+	@echo "  make clean    - remove the $(BUILD_DIR) directory"
