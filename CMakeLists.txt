@@ -23,7 +23,7 @@ target_compile_options(chip8_lib PRIVATE ${CHIP8_COMPILE_FLAGS})
 
 if(CHIP8_BUILD_HOST_RAYLIB)
   find_package(raylib REQUIRED)
-  add_executable(chip8_raylib src/ray_host.c)
+  add_executable(chip8_raylib examples/raylib/ray_host.c)
   target_link_libraries(chip8_raylib PRIVATE chip8_lib raylib)
   target_compile_options(chip8_raylib PRIVATE ${CHIP8_COMPILE_FLAGS})
 endif()
