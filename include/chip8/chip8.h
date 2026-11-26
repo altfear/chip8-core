@@ -57,45 +57,32 @@ typedef enum {
 typedef uint8_t chip8_framebuffer_t[CHIP8_HEIGHT][CHIP8_WIDTH];
 typedef struct Chip8 Chip8;
 
+#define CHIP8_EXPORT __attribute__((visibility("default")))
 
-Chip8* chip8_create(void);
 
-Chip8* chip8_init(Chip8 *chip8);
+CHIP8_EXPORT Chip8 *chip8_create(void);
+CHIP8_EXPORT Chip8 *chip8_init(Chip8 *chip8);
+CHIP8_EXPORT void chip8_destroy(Chip8 *chip8);
 
-bool chip8_set_seed(Chip8 *chip8, uint32_t seed);
+CHIP8_EXPORT Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size);
+CHIP8_EXPORT void chip8_set_quirks(Chip8 *chip8, uint8_t mask);
+CHIP8_EXPORT bool chip8_set_seed(Chip8 *chip8, uint32_t seed);
 
-void chip8_tick(Chip8 *chip8);
+CHIP8_EXPORT void chip8_tick(Chip8 *chip8);
+CHIP8_EXPORT void chip8_timers_tick(Chip8 *chip8);
+CHIP8_EXPORT bool chip8_should_tick(const Chip8 *chip8);
+CHIP8_EXPORT bool chip8_should_terminate(const Chip8 *chip8);
+CHIP8_EXPORT Chip8State chip8_get_status(const Chip8 *chip8);
 
-chip8_framebuffer_t *chip8_update_framebuffer(Chip8 *chip8);
+CHIP8_EXPORT bool chip8_is_framebuffer_dirty(const Chip8 *chip8);
+CHIP8_EXPORT chip8_framebuffer_t *chip8_update_framebuffer(Chip8 *chip8);
+CHIP8_EXPORT bool chip8_is_beep(const Chip8 *chip8);
+CHIP8_EXPORT void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]);
 
-bool chip8_is_framebuffer_dirty(const Chip8 *chip8);
+CHIP8_EXPORT Chip8Error chip8_get_error_code(const Chip8 *chip8);
+CHIP8_EXPORT const char *chip8_get_error_message(Chip8Error error_code);
+CHIP8_EXPORT const char *chip8_get_current_error_message(const Chip8 *chip8);
 
-void chip8_destroy(Chip8 *chip8);
-
-void chip8_timers_tick(Chip8 *chip8);
-
-bool chip8_is_beep(const Chip8 *chip8);
-
-void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]);
-
-size_t chip8_get_size(const Chip8 *chip8);
-
-Chip8State chip8_get_status(const Chip8 *chip8);
-
-bool chip8_should_tick(const Chip8 *chip8);
-
-bool chip8_should_terminate(const Chip8 *chip8);
-
-void chip8_set_quirks(Chip8 *chip8, uint8_t mask);
-
-Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size);
-
-uint32_t chip8_crc32(const uint8_t *data, size_t data_size);
-
-Chip8Error chip8_get_error_code(const Chip8 *chip8);
-
-const char* chip8_get_error_message(Chip8Error error_code);
-
-const char* chip8_get_current_error_message(const Chip8 *chip8);
+CHIP8_EXPORT uint32_t chip8_crc32(const uint8_t *data, size_t data_size);
 
 #endif
