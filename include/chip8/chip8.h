@@ -5,12 +5,14 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define CHIP8_WIDTH 64
-#define CHIP8_HEIGHT 32
-#define CHIP8_KEYS 16
-#define CHIP8_PIXEL_ON 255
-#define CHIP8_PIXEL_OFF 0
-#define CHIP8_ROM_MAX_SIZE (4096 - 0x200)
+enum {
+  CHIP8_WIDTH = 64,
+  CHIP8_HEIGHT = 32,
+  CHIP8_KEYS = 16,
+  CHIP8_PIXEL_ON = 255,
+  CHIP8_PIXEL_OFF = 0,
+  CHIP8_ROM_MAX_SIZE = 4096 - 0x200
+};
 
 typedef enum {
   CHIP8_ERR_NOT_FOUND = -1,
