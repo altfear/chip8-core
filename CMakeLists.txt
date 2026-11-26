@@ -8,19 +8,27 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CHIP8_COMPILE_FLAGS -Wall -Wextra -Wpedantic)
 
 option(CHIP8_BUILD_TESTS "Build unit tests with Unity" OFF)
+option(CHIP8_BUILD_SHARED "Build shared object" OFF)
 option(CHIP8_BUILD_HOST_RAYLIB "Build raylib host" OFF)
 option(CHIP8_BUILD_HOST_NCURSES "Build ncurses host" OFF)
 
-add_library(chip8_lib STATIC
-    src/memory.c
-    src/cpu.c
-    src/chip8.c
-    src/error.c
+set(CHIP8_SOURCES
+  src/memory.c
+  src/cpu.c
+  src/chip8.c
+  src/error.c
 )
 
+add_library(chip8_lib STATIC ${CHIP8_SOURCES})
 target_include_directories(chip8_lib PUBLIC include)
 target_compile_options(chip8_lib PRIVATE ${CHIP8_COMPILE_FLAGS})
 
+if(CHIP8_BUILD_SHARED)
+  add_library(chip8_shared SHARED ${CHIP8_SOURCES})
+  target_include_directories(chip8_shared PUBLIC include)
+  target_compile_options(chip8_shared PRIVATE ${CHIP8_COMPILE_FLAGS} -fvisibility=hidden)
+  set_target_properties(chip8_shared PROPERTIES OUTPUT_NAME "chip8")
+endif()
 
 if(CHIP8_BUILD_HOST_RAYLIB)
   find_package(raylib REQUIRED)

@@ -1,8 +1,12 @@
 BUILD_DIR := build
 
-.PHONY: all raylib ncurses test clean help _reset
+.PHONY: all shared raylib ncurses test clean help _reset
 
 all: raylib
+
+shared: _reset
+	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_SHARED=ON
+	cmake --build $(BUILD_DIR)
 
 raylib: _reset
 	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_HOST_RAYLIB=ON
@@ -28,6 +32,7 @@ _reset:
 help:
 	@echo "Available commands:"
 	@echo "  make all      - build the default host (Raylib)"
+	@echo "  make shared   - build the shared object"
 	@echo "  make raylib   - build the Raylib host"
 	@echo "  make ncurses  - build the terminal host with ncurses"
 	@echo "  make test     - build and run unit tests"
