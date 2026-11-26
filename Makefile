@@ -32,7 +32,7 @@ _reset:
 help:
 	@echo "Available commands:"
 	@echo "  make all      - build the default host (Raylib)"
-	@echo "  make shared   - build the shared object"
+	@echo "  make shared   - build the libchip8.so and chip8_ffi.h"
 	@echo "  make raylib   - build the Raylib host"
 	@echo "  make ncurses  - build the terminal host with ncurses"
 	@echo "  make test     - build and run unit tests"

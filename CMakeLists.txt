@@ -24,6 +24,13 @@ target_include_directories(chip8_lib PUBLIC include)
 target_compile_options(chip8_lib PRIVATE ${CHIP8_COMPILE_FLAGS})
 
 if(CHIP8_BUILD_SHARED)
+  file(READ "${CMAKE_SOURCE_DIR}/include/chip8/chip8.h" FFI_CONTENT)
+  string(REGEX REPLACE "(^|\n)[ \t]*#[^\n]*" "" FFI_CONTENT "${FFI_CONTENT}")
+  string(REPLACE "CHIP8_EXPORT " "" FFI_CONTENT "${FFI_CONTENT}")
+  string(REPLACE "CHIP8_EXPORT" "" FFI_CONTENT "${FFI_CONTENT}")
+  string(REGEX REPLACE "^\n+" "" FFI_CONTENT "${FFI_CONTENT}")
+  file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/chip8_ffi.h" "${FFI_CONTENT}")
+
   add_library(chip8_shared SHARED ${CHIP8_SOURCES})
   target_include_directories(chip8_shared PUBLIC include)
   target_compile_options(chip8_shared PRIVATE ${CHIP8_COMPILE_FLAGS} -fvisibility=hidden)
