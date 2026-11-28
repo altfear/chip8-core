@@ -1,6 +1,6 @@
 BUILD_DIR := build
 
-.PHONY: all shared raylib ncurses test clean help _reset
+.PHONY: all shared raylib ncurses love2d test clean help _reset
 
 all: raylib
 
@@ -14,6 +14,10 @@ raylib: _reset
 
 ncurses: _reset
 	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_HOST_NCURSES=ON
+	cmake --build $(BUILD_DIR)
+
+love2d: _reset
+	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_HOST_LOVE2D=ON -DCHIP8_BUILD_SHARED=ON
 	cmake --build $(BUILD_DIR)
 
 test: _reset
@@ -35,5 +39,6 @@ help:
 	@echo "  make shared   - build the libchip8.so and chip8_ffi.h"
 	@echo "  make raylib   - build the Raylib host"
 	@echo "  make ncurses  - build the terminal host with ncurses"
+	@echo "  make love2d   - build the Love2D host"
 	@echo "  make test     - build and run unit tests"
 	@echo "  make clean    - remove the $(BUILD_DIR) directory"
