@@ -1,6 +1,6 @@
 BUILD_DIR := build
 
-.PHONY: all shared raylib ncurses love2d test clean help _reset
+.PHONY: all shared raylib ncurses love2d test demo clean help _reset
 
 all: raylib
 
@@ -25,6 +25,10 @@ test: _reset
 	cmake --build $(BUILD_DIR)
 	./$(BUILD_DIR)/all_tests
 
+demo: _reset
+	cmake -B $(BUILD_DIR) -DCHIP8_BUILD_DEMO=ON
+	cmake --build $(BUILD_DIR)
+
 clean:
 	rm -rf $(BUILD_DIR)
 
@@ -41,4 +45,5 @@ help:
 	@echo "  make ncurses  - build the terminal host with ncurses"
 	@echo "  make love2d   - build the Love2D host"
 	@echo "  make test     - build and run unit tests"
+	@echo "  make demo     - build the demo"
 	@echo "  make clean    - remove the $(BUILD_DIR) directory"
