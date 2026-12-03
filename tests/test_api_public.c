@@ -194,14 +194,8 @@ void chip8_should_tick_test(void) {
   chip8.state = CHIP8_STATE_RUNNING,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
 
-  chip8.state = CHIP8_STATE_PAUSED,
-  TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
-
   chip8.state = CHIP8_STATE_WAITING_INPUT,
   TEST_ASSERT_EQUAL_INT(1, chip8_should_tick(&chip8));
-
-  chip8.state = CHIP8_STATE_STOPPED,
-  TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
 
   chip8.state = CHIP8_STATE_FATAL,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_tick(&chip8));
@@ -216,13 +210,7 @@ void chip8_should_terminate_test(void) {
   chip8.state = CHIP8_STATE_RUNNING,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
-  chip8.state = CHIP8_STATE_PAUSED,
-  TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
-
   chip8.state = CHIP8_STATE_WAITING_INPUT,
-  TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
-
-  chip8.state = CHIP8_STATE_STOPPED,
   TEST_ASSERT_EQUAL_INT(0, chip8_should_terminate(&chip8));
 
   chip8.state = CHIP8_STATE_FATAL,

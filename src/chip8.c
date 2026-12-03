@@ -142,8 +142,6 @@ bool chip8_should_tick(const Chip8 *chip8) {
     case CHIP8_STATE_WAITING_INPUT:
       return true;
 
-    case CHIP8_STATE_PAUSED:
-    case CHIP8_STATE_STOPPED:
     case CHIP8_STATE_WAITING_NEXT_FRAME:
     default:
       return false;
@@ -155,10 +153,8 @@ bool chip8_should_terminate(const Chip8 *chip8) {
 
   switch (chip8->state) {
     case CHIP8_STATE_RUNNING:
-    case CHIP8_STATE_PAUSED:
     case CHIP8_STATE_WAITING_INPUT:
     case CHIP8_STATE_WAITING_NEXT_FRAME:
-    case CHIP8_STATE_STOPPED:
       return false;
 
     case CHIP8_STATE_FATAL:
