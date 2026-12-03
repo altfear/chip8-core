@@ -166,8 +166,7 @@ if(CHIP8_BUILD_TESTS)
   FetchContent_Declare(
     unity
     GIT_REPOSITORY https://github.com/throwtheswitch/unity
-    GIT_TAG v2.6.0
-    GIT_SHALLOW TRUE
+    GIT_TAG 860062d51b2e8a75d150337b63ca2a472840d13c #v2.6.0
   )
   FetchContent_MakeAvailable(unity)
 
