@@ -17,6 +17,8 @@ This project is a minimalist CHIP-8 emulator core written in plain C that handle
 - [License](#license)
 
 ## Demo
+https://github.com/user-attachments/assets/bf8dbea5-ef51-4962-96c4-ccbdc644e2dd
+
 ROMs shown in the demo, from [kripod/chip8-roms](https://github.com/kripod/chip8-roms):
 - `Airplane.ch8`
 - `Maze [David Winter, 199x].ch8`
