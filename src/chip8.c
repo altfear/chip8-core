@@ -30,7 +30,10 @@ Chip8* chip8_create(void) {
 
 bool chip8_set_seed(Chip8 *chip8, uint32_t seed) {
   if (chip8 == NULL) { return false; }
-  if (seed == 0) { return false; }
+  if (seed == 0) {
+    chip8->cpu.seed = 0x9E3779B9;
+    return true;
+  }
   chip8->cpu.seed = seed;
   return true;
 }

@@ -183,7 +183,7 @@ void chip8_get_current_error_message_test(void) {
 
 void chip8_set_seed_test(void) {
   ASSERT_NO_CRASH(chip8_set_seed(NULL, 0x1));
-  TEST_ASSERT_EQUAL_INT(0, chip8_set_seed(&chip8, 0));
+  TEST_ASSERT_EQUAL_INT(1, chip8_set_seed(&chip8, 0));
   TEST_ASSERT_EQUAL_INT(1, chip8_set_seed(&chip8, 0xABABABAB));
   TEST_ASSERT_EQUAL_INT(0xABABABAB, chip8.cpu.seed);
 }
