@@ -17,7 +17,11 @@ int main(int argc, char *argv[]) {
   if (!rom_buffer) { fprintf(stderr, "Failed to load rom\n"); return EXIT_FAILURE; }
 
   Chip8* chip8 = chip8_create();
-  if (!chip8) { fprintf(stderr, "Failed to allocate memory\n"); return EXIT_FAILURE; }
+  if (!chip8) {
+    fprintf(stderr, "Failed to allocate memory\n");
+    UnloadFileData(rom_buffer);
+    return EXIT_FAILURE;
+  }
 
   Chip8Error err = chip8_load_rom(chip8, rom_buffer, (size_t)bytes_read);
   UnloadFileData(rom_buffer);
