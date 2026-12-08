@@ -1,12 +1,9 @@
-#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 
 #include "chip8/chip8.h"
 #include "chip8/types.h"
-
 
 static const unsigned char font[80] = {
   0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -29,17 +26,9 @@ static const unsigned char font[80] = {
 
 
 Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size) {
-  if (chip8 == NULL) {
-    return CHIP8_ERR_NOT_FOUND;
-  }
-
-  if (rom_ptr == NULL || rom_size == 0) {
-    return CHIP8_ERR_ROM_INVALID;
-  }
-
-  if (rom_size > MEMORY_SIZE - ROM_START_ADDR) {
-    return CHIP8_ERR_ROM_TOO_BIG;
-  }
+  if (chip8 == NULL) { return CHIP8_ERR_NOT_FOUND; }
+  if (rom_ptr == NULL || rom_size == 0) { return CHIP8_ERR_ROM_INVALID; }
+  if (rom_size > MEMORY_SIZE - ROM_START_ADDR) { return CHIP8_ERR_ROM_TOO_BIG; }
 
   memcpy(&chip8->memory.ram[ROM_START_ADDR], rom_ptr, rom_size);
 
@@ -47,10 +36,7 @@ Chip8Error chip8_load_rom(Chip8 *chip8, const uint8_t *rom_ptr, size_t rom_size)
 }
 
 uint32_t chip8_crc32(const uint8_t *data, size_t data_size) {
-
-  if (data == NULL || data_size == 0) {
-    return 0;
-  }
+  if (data == NULL || data_size == 0) { return 0; }
 
   uint32_t crc32_nibble_table[16] = {
     0x00000000, 0x1DB71064, 0x3B6E20C8, 0x26D930AC,
@@ -73,13 +59,8 @@ uint32_t chip8_crc32(const uint8_t *data, size_t data_size) {
 }
 
 bool c8i_init_memory(Chip8Memory *memory) {
-
   for (int i = 0; i < 80; i++) {
     memory->ram[FONT_START_ADDR + i] = font[i];
   }
-
-  assert(memory->ram[FONT_START_ADDR] == 0xF0);
-  assert(memory->ram[FONT_START_ADDR + 79] == 0x80);
-
   return true;
 }
