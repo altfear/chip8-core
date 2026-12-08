@@ -52,7 +52,9 @@ int main(int argc, char *argv[]) {
   while (!WindowShouldClose() && !chip8_should_terminate(chip8)) {
     chip8_timers_tick(chip8);
 
-    for (int i = 0; i < CHIP8_KEYS; i++) { keys[i] = IsKeyDown(keymap[i]) ? 1 : 0; }
+    for (int i = 0; i < CHIP8_KEYS; i++) {
+      keys[i] = IsKeyDown(keymap[i]) ? CHIP8_KEY_DOWN : CHIP8_KEY_UP;
+    }
     chip8_send_keyboard(chip8, keys);
 
     if (!IsSoundPlaying(beep_sound) && chip8_is_beep(chip8)) { PlaySound(beep_sound); }

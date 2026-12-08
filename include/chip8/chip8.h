@@ -11,7 +11,9 @@ enum {
   CHIP8_KEYS = 16,
   CHIP8_PIXEL_ON = 255,
   CHIP8_PIXEL_OFF = 0,
-  CHIP8_ROM_MAX_SIZE = 4096 - 0x200
+  CHIP8_ROM_MAX_SIZE = 4096 - 0x200,
+  CHIP8_KEY_DOWN = 1,
+  CHIP8_KEY_UP = 0,
 };
 
 typedef enum {
@@ -75,7 +77,7 @@ CHIP8_EXPORT Chip8State chip8_get_status(const Chip8 *chip8);
 CHIP8_EXPORT bool chip8_is_framebuffer_dirty(const Chip8 *chip8);
 CHIP8_EXPORT chip8_framebuffer_t *chip8_update_framebuffer(Chip8 *chip8);
 CHIP8_EXPORT bool chip8_is_beep(const Chip8 *chip8);
-CHIP8_EXPORT void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[16]);
+CHIP8_EXPORT void chip8_send_keyboard(Chip8 *chip8, uint8_t keyboard[CHIP8_KEYS]);
 
 CHIP8_EXPORT Chip8Error chip8_get_error_code(const Chip8 *chip8);
 CHIP8_EXPORT const char *chip8_get_error_message(Chip8Error error_code);
