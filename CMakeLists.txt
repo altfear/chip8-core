@@ -40,7 +40,7 @@ if(CHIP8_BUILD_SHARED)
 endif()
 
 if(CHIP8_BUILD_HOST_LOVE2D)
-  set(LOVE2D_ZIP "${CMAKE_CURRENT_BINARY_DIR}/love2d_host.love")
+  set(LOVE2D_ZIP "${CMAKE_CURRENT_BINARY_DIR}/chip8.love")
 
   add_custom_target(chip8_love2d ALL
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
